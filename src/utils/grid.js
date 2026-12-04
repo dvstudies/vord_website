@@ -1,8 +1,12 @@
 // Single source of truth for the site's square grid.
 //
 // The grid is fit to the viewport in two steps:
-//  1. Vertically: pick a row count close to `baseCellSize` such that
-//     cellSize * rows === height exactly — no row is ever clipped.
+//  1. Vertically: hold a fixed *row count* for the current breakpoint
+//     (see GRID_ROWS) and divide the viewport height by it exactly —
+//     cellSize * rows === height, so no row is ever clipped. This is a
+//     ratio, not an absolute size: the cell size is whatever falls out
+//     of "this viewport height split into N rows", not the other way
+//     around.
 //  2. Horizontally: using that exact cellSize, fit as many whole columns
 //     as possible; whatever width is left over is split evenly as two
 //     equally-clipped edge columns (left + right), centering the grid.
@@ -11,14 +15,45 @@
 // loading and loaded states) and the plain CSS background grids on the
 // sections below it — must derive its cell size and horizontal offset
 // from this same function so they always line up with each other.
-export const BASE_CELL_SIZE = 72;
+
+// Target vertical row count per breakpoint. Desktop's 15 is the row
+// count the current design (spacing, the .header/.content-body grid-unit
+// layout, and the typographic scale below) was tuned against — on a
+// "normal" ~1080px-tall desktop viewport that already works out to the
+// same ~72px cell the site used before this was made explicit, so
+// desktop shouldn't visibly move. Mobile's 20 gives phones a finer grid
+// of their own instead of inheriting desktop-sized ~72px cells on a 6"
+// screen — tablets intentionally still fall under "desktop" for now
+// (mobile layout is being designed first, tablet comes after).
+export const GRID_ROWS = {
+    desktop: 15,
+    mobile: 20,
+};
+
+// Below this viewport width, use the mobile row count. Portrait phones
+// only for now — tablets (iPad mini portrait is already 744px wide)
+// stay on the desktop grid until tablet layout is designed.
+export const MOBILE_BREAKPOINT = 640;
+
+// The cell size the current typographic scale (global.css, Brand.css,
+// etc.) was designed against: GRID_ROWS.desktop rows at a "normal"
+// desktop viewport height. --font-scale (below) is always this value
+// divided into whatever cellSize actually gets computed, so a font size
+// written as "looks right at a 72px cell" keeps that same *relative*
+// size no matter which breakpoint's row count produced the current
+// cellSize.
+export const REFERENCE_CELL_SIZE = 72;
+
+export function getTargetRows(width) {
+    return width < MOBILE_BREAKPOINT ? GRID_ROWS.mobile : GRID_ROWS.desktop;
+}
 
 export function computeGridMetrics(
     width,
     height,
-    baseCellSize = BASE_CELL_SIZE,
+    targetRows = GRID_ROWS.desktop,
 ) {
-    const rows = Math.max(1, Math.round(height / baseCellSize));
+    const rows = Math.max(1, Math.round(targetRows));
     const cellSize = height / rows;
     const cols = Math.max(1, Math.floor(width / cellSize));
     const offsetX = (width - cols * cellSize) / 2;
@@ -34,10 +69,18 @@ export function computeGridMetrics(
 // Publishes the current grid metrics as CSS custom properties on the root
 // element, so plain CSS background-grids (see global.css) can stay in
 // lockstep with the canvas grid without any JS wiring of their own.
+// --font-scale is the ratio-to-reference described above: multiply any
+// "tuned at 72px" font size by it (see global.css) to keep type
+// proportionally consistent as the grid gets denser (mobile) or coarser.
 export function publishGridCssVars(metrics) {
     const root = document.documentElement;
     root.style.setProperty("--grid-size", `${metrics.cellSize}px`);
     root.style.setProperty("--grid-offset-x", `${metrics.offsetX}px`);
+    root.style.setProperty("--grid-rows", `${metrics.rows}`);
+    root.style.setProperty(
+        "--font-scale",
+        `${metrics.cellSize / REFERENCE_CELL_SIZE}`,
+    );
 }
 
 // Builds the shared cell-rectangle layout (position + size + row/col

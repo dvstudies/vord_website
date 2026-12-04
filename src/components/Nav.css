@@ -20,7 +20,7 @@
     color: var(--ink);
     font-family: var(--font-code);
     text-transform: uppercase;
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale));
     font-weight: 800;
     letter-spacing: -0.02em;
     /* padding: 22px 26px; */

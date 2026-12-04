@@ -4,6 +4,9 @@
     --grid-size: 0px;
     --grid-offset-x: 0px;
     --grid-main-off-x: 0px;
+    --grid-rows: 15;
+
+    --font-scale: 1;
     --in-padding: calc(var(--grid-size) * 0.25);
     --font-primary: "Gambarino", Georgia, serif;
     --font-secondary: "Switzer-Regular", Arial, Helvetica, sans-serif;
@@ -112,6 +115,14 @@ body {
 }
 
 /* ── Typography section ─────────────────────────── */
+/* h1/h2 are still viewport-width-driven (vw clamps) for now — they're
+   the big display sizes and changing their scaling axis from "viewport
+   width" to "grid cell size" is a visual call worth previewing live
+   before committing, not a mechanical find/replace. `p` below is
+   converted as the first concrete case: it's plain body copy with one
+   number (15px) that was simply "what looked right on the ~72px desktop
+   grid", so it becomes that same 15px scaled by --font-scale — see
+   utils/grid.js. */
 h1 {
     font-family: var(--font-primary);
     font-size: clamp(60px, 8.5vw, 120px);
@@ -133,7 +144,7 @@ h2 {
 
 p {
     font-family: var(--font-secondary);
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale));
     line-height: 1.68;
     /* margin: 0 0 20px; */
     /* hyphens: auto; */

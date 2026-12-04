@@ -3,6 +3,7 @@ import { parseFrontmatter, parseMarkdown } from "../utils/parseMarkdown.js";
 import { useSlideEntered } from "../hooks/SlideEnteredContext.jsx";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import SlidingY from "./SlidingY.jsx";
+import Colophon from "./Colophon.jsx";
 import "./About.css";
 
 export default function About() {
@@ -24,6 +25,8 @@ export default function About() {
                     dangerouslySetInnerHTML={{ __html: html }}
                 />
             </SlidingY>
+
+            <Colophon />
         </div>
     );
 }

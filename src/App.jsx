@@ -6,6 +6,7 @@ import Blog from "./components/Blog.jsx";
 import About from "./components/About.jsx";
 import Workshop from "./components/Workshop.jsx";
 import Stack from "./components/Stack.jsx";
+import Colophon from "./components/Colophon.jsx";
 import { getDailyArtwork } from "./data/fallbackArtworks.js";
 import { loadPosts } from "./utils/fetchFiles.jsx";
 import "./styles/global.css";
@@ -108,13 +109,16 @@ export default function App() {
                 </section>
 
                 {loaded && (
-                    <Stack
-                        ref={stackRef}
-                        slides={slides}
-                        onActiveChange={(navId) =>
-                            setActiveSection(navId ?? "landing")
-                        }
-                    />
+                    <>
+                        <Stack
+                            ref={stackRef}
+                            slides={slides}
+                            onActiveChange={(navId) =>
+                                setActiveSection(navId ?? "landing")
+                            }
+                        />
+                        {/* <Colophon /> */}
+                    </>
                 )}
             </div>
         </div>

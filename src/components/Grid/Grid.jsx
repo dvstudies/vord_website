@@ -4,6 +4,7 @@ import {
     computeGridMetrics,
     publishGridCssVars,
     makeGridCells,
+    getTargetRows,
 } from "../../utils/grid.js";
 import { createLoadingScene, drawLoadingScene } from "./loadingScene.js";
 import {
@@ -14,8 +15,6 @@ import {
     pickLayerGroup,
 } from "./loadedScene.js";
 import { now, easeOutCubic } from "./mathUtils.js";
-
-const CELL_SIZE = 72;
 
 const MIN_LOADING_MS = 2000;
 const TRANSITION_MS = 900;
@@ -252,7 +251,7 @@ function resizeCanvas(canvas, ctx, state) {
     const { cellSize, rows, cols, offsetX } = computeGridMetrics(
         width,
         height,
-        CELL_SIZE,
+        getTargetRows(width),
     );
 
     state.cellSize = cellSize;
