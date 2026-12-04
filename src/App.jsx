@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Landing from "./components/Landing.jsx";
 import Nav from "./components/Nav.jsx";
-import Mission from "./components/Mission.jsx";
 import Blog from "./components/Blog.jsx";
 import About from "./components/About.jsx";
 import Workshop from "./components/Workshop.jsx";
@@ -9,6 +8,8 @@ import Stack from "./components/Stack.jsx";
 import Colophon from "./components/Colophon.jsx";
 import { getDailyArtwork } from "./data/fallbackArtworks.js";
 import { loadPosts } from "./utils/fetchFiles.jsx";
+import { parseFrontmatter, parseMarkdown } from "./utils/parseMarkdown.js";
+import missionMd from "./content/mission.md?raw";
 import "./styles/global.css";
 import "./styles/animations.css";
 
@@ -23,10 +24,29 @@ export default function App() {
     const posts = useMemo(loadPosts, []);
     const stackRef = useRef(null);
 
-    const slides = useMemo(() => {
-        const blogSlides = posts.map((post, i) => ({
+    // Blog section: Mission first, then every post (Methodology, Workshops…)
+    const blogEntries = useMemo(() => {
+        const { meta, body } = parseFrontmatter(missionMd);
+        const mission = {
+            date: "",
+            title: meta.title || "Mission",
+            location: meta.location || "",
+            img: null,
+            participants: [],
+            html: parseMarkdown(body),
+            nav: meta.nav || meta.title || "Mission",
+        };
+        return [mission, ...posts].map((post, i) => ({
             id: i === 0 ? "blog" : `blog-${i}`,
-            navId: "blog",
+            label: post.nav || post.title,
+            post,
+        }));
+    }, [posts]);
+
+    const slides = useMemo(() => {
+        const blogSlides = blogEntries.map(({ id, post }, i) => ({
+            id,
+            navId: id,
             axis: i === 0 ? "vertical" : "horizontal",
             theme: "b",
             render: () => <Blog post={post} />,
@@ -34,17 +54,10 @@ export default function App() {
 
         return [
             {
-                id: "mission",
-                navId: "mission",
-                axis: "vertical",
-                theme: "w",
-                render: () => <Mission />,
-            },
-            {
                 id: "workshop",
                 navId: "workshop",
                 axis: "vertical",
-                theme: "b",
+                theme: "w",
                 render: () => <Workshop />,
             },
             ...blogSlides,
@@ -56,7 +69,7 @@ export default function App() {
                 render: () => <About />,
             },
         ];
-    }, [posts]);
+    }, [blogEntries]);
 
     useEffect(() => {
         async function fetchArtwork() {
@@ -93,6 +106,7 @@ export default function App() {
                 <Nav
                     activeSection={activeSection}
                     onNavigate={scrollToSection}
+                    blogEntries={blogEntries}
                 />
             )}
 

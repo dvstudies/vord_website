@@ -1,6 +1,7 @@
 ---
 date: 2026-10-09
 title: Third Workshop
+nav: Workshop 3
 location: University of Zurich, Zurich
 img: 
 participants:

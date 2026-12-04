@@ -1,6 +1,8 @@
 :root {
     --smoke-white: #f5f5f5;
     --ink: #050505;
+    --smoke-white-pale: rgba(245, 245, 245, 0.45);
+    --ink-pale: rgba(255, 255, 255, 0.1);
     --grid-size: 0px;
     --grid-offset-x: 0px;
     --grid-main-off-x: 0px;

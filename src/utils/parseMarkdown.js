@@ -70,7 +70,8 @@ export function parseJSONLoose(str) {
 
 export function parseMarkdown(md) {
     return md
-        .split(/\n\n+/)
+        .replace(/\r\n?/g, "\n")
+        .split(/\n\s*\n+/)
         .map((block) => {
             block = block.trim();
             if (!block) return "";

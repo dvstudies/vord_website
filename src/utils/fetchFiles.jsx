@@ -42,6 +42,7 @@ export function loadPosts() {
             return {
                 date: meta.date || "",
                 title: meta.title || "Untitled",
+                nav: meta.nav || "",
                 location: meta.location || "",
                 img: resolveImage(meta.img),
                 participants: parseParticipants(meta.participants),

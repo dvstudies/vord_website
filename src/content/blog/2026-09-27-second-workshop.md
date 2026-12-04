@@ -1,6 +1,7 @@
 ---
 date: 2026-09-27
 title: Second Workshop
+nav: Workshop 2
 location: University of Zurich, Zurich
 img: 
 participants:

@@ -20,14 +20,17 @@ export default function Blog({ post }) {
                     <h1>{post.title}</h1>
                 </div>
             </div>
-            <div className="header sub b">
-                <p className="t-code">
-                    <em>
-                        {fmtLong(post.date)}
-                        {post.location ? ` — ${post.location}` : ""}
-                    </em>
-                </p>
-            </div>
+            {(post.date || post.location) && (
+                <div className="header sub b">
+                    <p className="t-code">
+                        <em>
+                            {fmtLong(post.date)}
+                            {post.date && post.location ? " — " : ""}
+                            {post.location}
+                        </em>
+                    </p>
+                </div>
+            )}
             <SlidingY open={entered}>
                 <div
                     className="content-body shorter b"
