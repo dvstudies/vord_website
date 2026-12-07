@@ -29,7 +29,7 @@ export default function Colophon() {
                 }}
             >
                 <img
-                    src="/ineri-logo.png"
+                    src="https://neriiacopo.com/logo.png"
                     alt="INERI logo"
                     aria-hidden="true"
                     width="var(--grid-size)"
