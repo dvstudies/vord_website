@@ -60,20 +60,12 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
 
                 <NavIconButton
                     className={blogActive ? "nav-toggle--active" : ""}
-                    label={open ? "Close blog menu" : "Open blog menu"}
+                    label={open ? "Close menu" : "Open menu"}
                     onClick={() => setOpen((o) => !o)}
                     aria-expanded={open}
                     aria-controls="nav-menu"
                 >
                     <MenuIcon />
-                </NavIconButton>
-
-                <NavIconButton
-                    className={`nav-about${activeSection === "about" ? " nav-toggle--active" : ""}`}
-                    label="About"
-                    onClick={() => goTo("about")}
-                >
-                    <AboutIcon />
                 </NavIconButton>
             </div>
 
@@ -91,6 +83,13 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
                         />
                     </li>
                 ))}
+                <li>
+                    <NavItem
+                        label="About"
+                        active={activeSection === "about"}
+                        onClick={() => goTo("about")}
+                    />
+                </li>
             </ul>
         </nav>
     );
@@ -126,21 +125,6 @@ function NavItem({ label, active, onClick, className = "" }) {
 }
 
 /* ---- Icons ---- */
-
-// "i" in a circle
-function AboutIcon() {
-    return (
-        <svg
-            className="nav-about__icon"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v6" />
-            <circle className="nav-about__dot" cx="12" cy="7.5" r="1.1" />
-        </svg>
-    );
-}
 
 function HomeIcon() {
     return (

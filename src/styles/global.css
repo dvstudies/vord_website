@@ -76,7 +76,7 @@ body {
 .sections {
     position: relative;
     z-index: 3;
-    pointer-events: none; /* landing spacer is pass-through */
+    pointer-events: none; /* the Stack opts back in with pointer-events: auto */
 }
 
 .section {
@@ -89,11 +89,14 @@ body {
     align-items: flex-start;
 }
 
-.section--landing {
-    height: 100dvh;
+/* Slide 0 of the Stack (see App.jsx / useStackScroll.js). The canvas,
+   wordmark, News and Credits inside it are `position: fixed`, but the
+   slide's `will-change: transform` makes it their containing block — so
+   they stay pinned to the full-viewport slide and get covered by the
+   next slide like any other content. No shadow: nothing slides under it. */
+.stack-slide.section--landing {
     background: transparent;
-    pointer-events: auto;
-    z-index: 0;
+    box-shadow: none;
 }
 
 .section--w {

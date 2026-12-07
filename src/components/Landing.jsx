@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Grid from "./Grid/Grid.jsx";
 import Brand from "./Brand.jsx";
 import LoopXButton from "./LoopXButton.jsx";
@@ -13,22 +13,19 @@ const newsModules = import.meta.glob("../content/news.md", {
     eager: true,
 });
 
-export default function Landing({ artwork, scrollY, setLoaded }) {
-    const [enabled, setEnabled] = useState(true);
-    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-    const canvasOpacity = Math.max(0.2, 1 - scrollY / (vh * 0.7));
-    const brandOpacity = Math.max(0.2, 1 - scrollY / (vh * 0.35));
-
-    useEffect(() => {
-        setEnabled(Math.max(0, 1 - scrollY / vh) > 0);
-    }, [scrollY, vh]);
-
+// Slide 0 of the Stack. `visible` comes from the stack itself
+// (useStackScroll's coverIdx): it stays true while any part of the
+// landing can still be seen — including mid-way through the next
+// slide's entrance — and flips false only once that slide has fully
+// settled over it. That's what turns the canvas's redraw work off
+// (and back on) without a separate scroll listener.
+export default function Landing({ artwork, visible = true, setLoaded }) {
     return (
         <>
             <Grid
                 artwork={artwork}
                 opacity={1}
-                enabled={enabled}
+                enabled={visible}
                 onLoaded={() => setLoaded(true)}
             />
             <Brand opacity={1} />

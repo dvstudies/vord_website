@@ -87,7 +87,7 @@ export function parseMarkdown(md) {
         .join("\n");
 }
 
-function inline(text) {
+export function inline(text) {
     return text
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")

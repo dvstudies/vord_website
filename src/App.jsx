@@ -6,6 +6,7 @@ import About from "./components/About.jsx";
 import Workshop from "./components/Workshop.jsx";
 import Stack from "./components/Stack.jsx";
 import Colophon from "./components/Colophon.jsx";
+import { BrandAttribution } from "./components/Brand.jsx";
 import { getDailyArtwork } from "./data/fallbackArtworks.js";
 import { loadPosts } from "./utils/fetchFiles.jsx";
 import { parseFrontmatter, parseMarkdown } from "./utils/parseMarkdown.js";
@@ -18,7 +19,6 @@ const MAX_LOAD_WAIT_MS = 48000;
 export default function App() {
     const [artwork, setArtworkData] = useState(null);
     const [activeSection, setActiveSection] = useState("landing");
-    const [scrollY, setScrollY] = useState(0);
     const [loaded, setLoaded] = useState(false);
 
     const posts = useMemo(loadPosts, []);
@@ -43,7 +43,28 @@ export default function App() {
         }));
     }, [posts]);
 
+    // Slide 0 is always the Landing. It's in the stack from the very
+    // first render (it runs the loading animation and reports `loaded`);
+    // the content slides are only appended once loading is done, so the
+    // page can't be scrolled past the loader. The Landing keeps the same
+    // key throughout, so the canvas is never remounted.
     const slides = useMemo(() => {
+        const landingSlide = {
+            id: "landing",
+            navId: "landing",
+            axis: "vertical",
+            theme: "landing",
+            render: ({ visible }) => (
+                <Landing
+                    artwork={artwork}
+                    visible={visible}
+                    setLoaded={setLoaded}
+                />
+            ),
+        };
+
+        if (!loaded) return [landingSlide];
+
         const blogSlides = blogEntries.map(({ id, post }, i) => ({
             id,
             navId: id,
@@ -53,6 +74,7 @@ export default function App() {
         }));
 
         return [
+            landingSlide,
             {
                 id: "workshop",
                 navId: "workshop",
@@ -69,7 +91,7 @@ export default function App() {
                 render: () => <About />,
             },
         ];
-    }, [blogEntries]);
+    }, [blogEntries, artwork, loaded]);
 
     useEffect(() => {
         async function fetchArtwork() {
@@ -84,16 +106,7 @@ export default function App() {
         fetchArtwork();
 
         const fallback = setTimeout(() => setLoaded(true), MAX_LOAD_WAIT_MS);
-
-        function onScroll() {
-            setScrollY(window.scrollY);
-        }
-
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => {
-            window.removeEventListener("scroll", onScroll);
-            clearTimeout(fallback);
-        };
+        return () => clearTimeout(fallback);
     }, []);
 
     function scrollToSection(id) {
@@ -110,30 +123,17 @@ export default function App() {
                 />
             )}
 
-            <div className="sections">
-                <section
-                    id="landing"
-                    className="section section--landing"
-                >
-                    <Landing
-                        artwork={artwork}
-                        scrollY={scrollY}
-                        setLoaded={setLoaded}
-                    />
-                </section>
+            <BrandAttribution />
 
-                {loaded && (
-                    <>
-                        <Stack
-                            ref={stackRef}
-                            slides={slides}
-                            onActiveChange={(navId) =>
-                                setActiveSection(navId ?? "landing")
-                            }
-                        />
-                        {/* <Colophon /> */}
-                    </>
-                )}
+            <div className="sections">
+                <Stack
+                    ref={stackRef}
+                    slides={slides}
+                    onActiveChange={(navId) =>
+                        setActiveSection(navId ?? "landing")
+                    }
+                />
+                {/* {loaded && <Colophon />} */}
             </div>
         </div>
     );

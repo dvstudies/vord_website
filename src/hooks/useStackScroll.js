@@ -20,6 +20,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *     slides — e.g. every blog post — can share one navId)
  *   - axis: which edge this slide enters from. Slide 0's axis is
  *     never used (it doesn't move).
+ *
+ * Slide 0 is the Landing (canvas + brand). Making it part of the stack
+ * — rather than a separate spacer section before it — means the first
+ * real slide covers the landing with the same per-step transform and
+ * the same snap-to-nearest threshold as every other slide.
+ *
+ * `coverIdx` is the index of the topmost slide that has *fully* settled
+ * (segProgress === 1). Everything below it is completely hidden, so a
+ * slide can use `i >= coverIdx` to know whether it's on screen at all —
+ * this is what switches the landing canvas off once it's covered, and
+ * back on the moment the next slide starts moving off it again.
  */
 // How long to wait, after the last scroll event, before treating the
 // user as "stopped" and considering a snap-back.
@@ -42,6 +53,8 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
     const lastNavId = useRef(undefined);
     const lastEnteredId = useRef(null);
     const [enteredId, setEnteredId] = useState(null);
+    const lastCoverIdx = useRef(0);
+    const [coverIdx, setCoverIdx] = useState(0);
 
     useEffect(() => {
         const stage = stageRef.current;
@@ -71,6 +84,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
 
             let activeIdx = 0;
             let settledIdx = 0;
+            let fullyCoveredIdx = 0;
             slideRefs.current.forEach((el, i) => {
                 if (!el || i === 0) return;
                 const segProgress = Math.min(
@@ -79,6 +93,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                 );
                 if (segProgress > 0) activeIdx = i;
                 if (segProgress >= ENTER_THRESHOLD) settledIdx = i;
+                if (segProgress >= 1) fullyCoveredIdx = i;
                 const offset = 1 - segProgress;
                 const axis = slides[i].axis;
                 el.style.transform =
@@ -102,6 +117,11 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             // shared value for the whole slide (see SlideEnteredContext),
             // rather than each piece of content inside it watching for
             // itself.
+            if (fullyCoveredIdx !== lastCoverIdx.current) {
+                lastCoverIdx.current = fullyCoveredIdx;
+                setCoverIdx(fullyCoveredIdx);
+            }
+
             const nextEnteredId = engaged
                 ? (slides[settledIdx]?.id ?? null)
                 : null;
@@ -116,7 +136,8 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         // always settles on a slide, never half-covered. Skipped at the
         // very ends (progress 0 or 1): those are already at rest, one
         // scroll away from Landing / the next section, and don't need a
-        // push.
+        // push. With the Landing as slide 0, progress 0 *is* the landing
+        // at rest, so leaving it now snaps like any other slide boundary.
         function trySnap() {
             if (snapping) return;
             const { rect, scrollable, progress } = getProgress();
@@ -191,5 +212,5 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         [slides],
     );
 
-    return { stageRef, slideRefs, scrollToId, enteredId };
+    return { stageRef, slideRefs, scrollToId, enteredId, coverIdx };
 }

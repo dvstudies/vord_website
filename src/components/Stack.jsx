@@ -4,10 +4,8 @@ import { SlideEnteredProvider } from "../hooks/SlideEnteredContext.jsx";
 import "./Stack.css";
 
 const Stack = forwardRef(function Stack({ slides, onActiveChange }, ref) {
-    const { stageRef, slideRefs, scrollToId, enteredId } = useStackScroll(
-        slides,
-        { onActiveChange },
-    );
+    const { stageRef, slideRefs, scrollToId, enteredId, coverIdx } =
+        useStackScroll(slides, { onActiveChange });
 
     useImperativeHandle(ref, () => ({ scrollToId }), [scrollToId]);
 
@@ -29,7 +27,10 @@ const Stack = forwardRef(function Stack({ slides, onActiveChange }, ref) {
                         style={{ zIndex: i + 1 }}
                     >
                         <SlideEnteredProvider value={enteredId === slide.id}>
-                            {slide.render()}
+                            {/* `visible`: not yet fully covered by a later
+                                slide — lets heavy content (the landing
+                                canvas) pause while it can't be seen. */}
+                            {slide.render({ visible: i >= coverIdx })}
                         </SlideEnteredProvider>
                     </div>
                 ))}

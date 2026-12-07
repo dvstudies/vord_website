@@ -49,3 +49,33 @@
     border-top: 1px solid var(--ink-pale);
     margin: 100px 0;
 }
+
+/* ── Two-column layout ─────────────────────────── */
+/* Column widths in grid cells — 19 cells in total (grid columns 2 → 20):
+     main   9 cells  (cols 2–10)   about_1.md — matches the standard
+                                   .content-body width used by Mission
+     gutter 1 cell   (col 11)
+     side   9 cells  (cols 12–20)  about_2.md — team, contact, acknowledgements
+   Both columns are 9 cells tall (.shorter), starting right under the
+   2-cell header. box-sizing is border-box, so borders sit on grid lines. */
+.about-columns {
+    --about-main-cols: 9;
+    --about-gutter-cols: 1;
+    --about-side-cols: 9;
+
+    /* .sliding-y is already a single-row grid (its row animates 0fr → 1fr);
+       adding columns keeps both panels on that one animated row. */
+    grid-template-columns:
+        calc(var(--grid-size) * var(--about-main-cols))
+        calc(var(--grid-size) * var(--about-side-cols));
+    column-gap: calc(var(--grid-size) * var(--about-gutter-cols));
+    align-items: start;
+    margin-left: calc(var(--grid-offset-x) + var(--grid-size) * 2);
+}
+
+/* The wrapper now carries the horizontal offset and each column's width
+   comes from the grid track, so drop .content-body's own margin/width. */
+.about-columns > .about-col {
+    margin-left: 0;
+    width: 100%;
+}

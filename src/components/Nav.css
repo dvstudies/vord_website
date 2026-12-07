@@ -159,22 +159,3 @@
 .nav-btn:hover:not(.nav-btn--active) {
     opacity: 0.55;
 }
-
-/* ---- About icon ---- */
-.nav-about__icon {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: var(--smoke-white);
-    stroke-width: 2;
-    transition: opacity 0.15s;
-}
-
-.nav-about__dot {
-    fill: var(--smoke-white);
-    stroke: none;
-}
-
-.nav-about:hover .nav-about__icon {
-    opacity: 0.55;
-}
