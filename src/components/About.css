@@ -79,3 +79,19 @@
     margin-left: 0;
     width: 100%;
 }
+
+/* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js. Stack the two
+   columns instead of side-by-side: nineteen cells (9 + 1 gutter + 9)
+   doesn't fit a phone width. The second column loses the slide-down
+   reveal animation (it falls into an implicit, non-animated row below
+   the first) — a minor cosmetic trade-off, not a layout bug. */
+@media (max-width: 640px) {
+    .about-columns {
+        grid-template-columns: 1fr;
+        row-gap: var(--grid-size);
+        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
+        max-width: calc(var(--grid-size) * 9);
+        margin-left: calc(var(--grid-offset-x) + var(--grid-size));
+        margin-right: auto;
+    }
+}

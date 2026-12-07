@@ -3,13 +3,16 @@
     z-index: 2;
     right: calc(var(--grid-size) * 2 + var(--grid-offset-x));
     bottom: calc(var(--grid-size) * 1);
-    height: calc(var(--grid-size) * 1);
+    width: calc(var(--grid-size) * 6);
+    max-height: calc(var(--grid-size) * 8);
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    /* button is the last DOM child; column-reverse puts it at the
+       bottom (where the box is pinned) and the opened panel grows
+       upward above it, instead of the button jumping around */
+    flex-direction: column-reverse;
     align-items: flex-end;
-    pointer-events: none;
     text-align: right;
+    overflow: hidden;
 }
 
 #news {
@@ -25,4 +28,21 @@
     max-height: calc(var(--grid-size) * 8);
 
     overflow: hidden;
+}
+
+/* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js */
+@media (max-width: 640px) {
+    #news {
+        left: calc(var(--grid-size) + var(--grid-offset-x));
+    }
+
+    #credits {
+        right: calc(var(--grid-size) + var(--grid-offset-x));
+    }
+
+    #news,
+    #credits {
+        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
+        max-width: calc(var(--grid-size) * 6);
+    }
 }

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { fmtLong } from "../utils/parseMarkdown.js";
 import { useSlideEntered } from "../hooks/SlideEnteredContext.jsx";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
@@ -11,6 +11,7 @@ import "./Blog.css";
 export default function Blog({ post }) {
     const entered = useSlideEntered();
     const isOpen = useLatchedTrue(entered);
+    const [participantsOpen, setParticipantsOpen] = useState(false);
 
     if (!post) return null;
 
@@ -41,21 +42,25 @@ export default function Blog({ post }) {
                         <LoopXButton
                             text="Participants"
                             className="cell h1u b"
+                            onClick={() => setParticipantsOpen((v) => !v)}
+                            aria-expanded={participantsOpen}
                         />
-                        <div className="cell b">
-                            <p>
-                                {post.participants.map((participant, i) => (
-                                    <Fragment key={i}>
-                                        {participant.name} {/* <br /> */}
-                                        {" / "}
-                                        <span className="t-code">
-                                            {participant.affiliation}
-                                        </span>
-                                        <hr />
-                                    </Fragment>
-                                ))}
-                            </p>
-                        </div>
+                        <SlidingY open={participantsOpen}>
+                            <div className="cell b scrollable">
+                                <p>
+                                    {post.participants.map((participant, i) => (
+                                        <Fragment key={i}>
+                                            {participant.name} {/* <br /> */}
+                                            {" / "}
+                                            <span className="t-code">
+                                                {participant.affiliation}
+                                            </span>
+                                            <hr />
+                                        </Fragment>
+                                    ))}
+                                </p>
+                            </div>
+                        </SlidingY>
                     </>
                 )}
             </div>

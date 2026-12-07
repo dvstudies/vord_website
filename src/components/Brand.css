@@ -14,6 +14,19 @@
     mix-blend-mode: difference;
 }
 
+.brand-attribution img {
+    width: 200px;
+    height: auto;
+    display: block;
+}
+
+/* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js */
+@media (max-width: 640px) {
+    .brand-attribution img {
+        width: 100px;
+    }
+}
+
 .brand-attribution span {
     font-family: "Switzer-Regular", Arial, Helvetica, sans-serif;
     font-size: clamp(10px, 1.1vw, 14px);

@@ -269,3 +269,49 @@ p {
 hr {
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
+
+/* ── Mobile (portrait phones) ──────────────────────────────────────
+   The desktop convention — start at grid column 2, box N cells wide —
+   assumes more columns than a phone has (two cells of left margin plus
+   a 9-cell box alone needs 11 columns). Below this width every one of
+   these boxes instead gets a 1-cell gutter on *both* sides and fills
+   whatever's left: centred by construction, same as Workshop.css's own
+   narrow-board fallback (same 1-cell gutter there). Keep in sync with
+   MOBILE_BREAKPOINT in utils/grid.js. */
+@media (max-width: 640px) {
+    .header:not(.sub),
+    .header.sub,
+    .content-body {
+        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
+        margin-left: calc(var(--grid-offset-x) + var(--grid-size));
+        margin-right: calc(var(--grid-offset-x) + var(--grid-size));
+    }
+
+    .content-body {
+        max-width: calc(var(--grid-size) * 9);
+    }
+
+    /* Slide titles: wrap and centre instead of a single nowrap line
+       that just gets clipped once it's longer than the phone is
+       wide. */
+    .header:not(.sub) {
+        height: auto;
+        min-height: calc(var(--grid-size) * 2);
+        justify-content: center;
+        max-width: calc(var(--grid-size) * 15);
+    }
+
+    .header:not(.sub) h1 {
+        white-space: normal;
+        overflow-wrap: break-word;
+        text-align: center;
+        font-size: calc(var(--grid-size) * 1.1);
+    }
+
+    .header.sub {
+        height: auto;
+        min-height: calc(var(--grid-size) * 1);
+        justify-content: center;
+        text-align: center;
+    }
+}

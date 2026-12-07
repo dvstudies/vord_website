@@ -21,13 +21,13 @@
 // layout, and the typographic scale below) was tuned against — on a
 // "normal" ~1080px-tall desktop viewport that already works out to the
 // same ~72px cell the site used before this was made explicit, so
-// desktop shouldn't visibly move. Mobile's 20 gives phones a finer grid
+// desktop shouldn't visibly move. Mobile's 24 gives phones a finer grid
 // of their own instead of inheriting desktop-sized ~72px cells on a 6"
 // screen — tablets intentionally still fall under "desktop" for now
 // (mobile layout is being designed first, tablet comes after).
 export const GRID_ROWS = {
     desktop: 15,
-    mobile: 20,
+    mobile: 24,
 };
 
 // Below this viewport width, use the mobile row count. Portrait phones

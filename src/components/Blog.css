@@ -29,3 +29,23 @@
     overflow: hidden;
     object-fit: contain;
 }
+
+/* Below this width there isn't room for a floating right-hand column
+   next to the text — .participants/.img become normal flow instead,
+   stacked under the content and centred on the same column, same idea
+   as Workshop.css's narrow-board fallback. Keep in sync with
+   MOBILE_BREAKPOINT in utils/grid.js. */
+@media (max-width: 640px) {
+    .participants,
+    .img {
+        position: static;
+        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
+        max-width: calc(var(--grid-size) * 9);
+        max-height: none;
+        margin: calc(var(--grid-size) * 0.5) auto 0;
+    }
+
+    .img {
+        height: calc(var(--grid-size) * 5);
+    }
+}

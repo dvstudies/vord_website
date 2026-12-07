@@ -9,19 +9,12 @@ export function BrandAttribution({ opacity = 1 }) {
     return (
         <div
             className="brand-attribution"
-            style={{
-                opacity,
-                width: "200px",
-                height: "100px",
-            }}
+            style={{ opacity }}
         >
             <img
                 src={logoUrl}
-                style={{
-                    width: "100%",
-                    height: "auto",
-                }}
-            ></img>
+                alt="Digital Visual Studies — University of Zurich"
+            />
         </div>
     );
 }

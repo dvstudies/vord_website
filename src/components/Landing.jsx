@@ -36,14 +36,24 @@ export default function Landing({ artwork, visible = true, setLoaded }) {
 }
 
 function Credits({ artwork }) {
+    const [open, setOpen] = useState(false);
+
     return (
         <div id="credits">
-            <div className="cell">
-                <p className="t-code">
-                    {artwork?.meta?.title}
-                    <br /> CREDITS: {artwork?.meta?.artist}, Wikipedia
-                </p>
-            </div>
+            <LoopXButton
+                text="Credits"
+                className="cell h1u b"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+            />
+            <SlidingY open={open}>
+                <div className="cell scrollable">
+                    <p className="t-code">
+                        {artwork?.meta?.title}
+                        <br /> CREDITS: {artwork?.meta?.artist}, Wikipedia
+                    </p>
+                </div>
+            </SlidingY>
         </div>
     );
 }
