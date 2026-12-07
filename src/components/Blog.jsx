@@ -4,6 +4,7 @@ import { useSlideEntered } from "../hooks/SlideEnteredContext.jsx";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import LoopXButton from "./LoopXButton.jsx";
 import SlidingY from "./SlidingY.jsx";
+import TitleBox from "./TitleBox.jsx";
 
 import "./Blog.css";
 
@@ -15,11 +16,7 @@ export default function Blog({ post }) {
 
     return (
         <article className="post">
-            <div className={`header`}>
-                <div className={`sliding-x${isOpen ? " is-visible" : ""}`}>
-                    <h1>{post.title}</h1>
-                </div>
-            </div>
+            <TitleBox title={post.title} isOpen={isOpen} />
             {(post.date || post.location) && (
                 <div className="header sub b">
                     <p className="t-code">

@@ -208,6 +208,33 @@ p {
     height: calc(var(--grid-size) * 1);
 }
 
+/* Slide title box — same treatment as the Thinking with Images title
+   (Workshop.css .ws-title): a 2-cell-tall bordered box on the grid, as
+   many cells wide as the title needs (--title-cells, set by TitleBox.jsx
+   via useGridFitCells), title sized from the grid. line-height 1.25 keeps Gambarino's descenders
+   inside the line box that .sliding-x clips to (1.5 × 1.25 < 2 cells). */
+.header:not(.sub) {
+    width: calc(var(--grid-size) * var(--title-cells, 15));
+    padding-block: 0;
+    overflow: hidden;
+    background-color: var(--smoke-white);
+    color: var(--ink);
+    border: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.section--b .header:not(.sub) {
+    background-color: var(--ink);
+    color: var(--smoke-white);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.header:not(.sub) h1 {
+    font-size: calc(var(--grid-size) * 1.5);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
 .content-body {
     max-height: calc(var(--grid-size) * 10);
     width: calc(var(--grid-size) * 9);

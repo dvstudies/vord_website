@@ -3,6 +3,8 @@ import { parseFrontmatter, inline } from "../utils/parseMarkdown.js";
 import { useSlideEntered } from "../hooks/SlideEnteredContext.jsx";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import LoopXButton from "./LoopXButton.jsx";
+import { useRef } from "react";
+import { useGridFitCells } from "../hooks/useGridFitCells.js";
 
 import "./Workshop.css";
 
@@ -124,6 +126,11 @@ export default function Workshop() {
     const entered = useSlideEntered();
     const isOpen = useLatchedTrue(entered);
 
+    // Title box width = title length rounded up to whole cells, capped at
+    // the 15 cells free before the right programme column (SLOT.title).
+    const titleRef = useRef(null);
+    const titleCells = useGridFitCells(titleRef, { max: SLOT.title[1] });
+
     // Running index → staggered reveal (see --i in Workshop.css).
     let i = 0;
     const tile = (slot, extra = {}) => ({
@@ -134,11 +141,12 @@ export default function Workshop() {
     return (
         <div className={`ws${entered ? " is-open" : ""}`}>
             <div className="ws-board">
-                <div {...tile(SLOT.title)} className="ws-tile ws-title">
+                <div
+                    {...tile([SLOT.title[0], titleCells, SLOT.title[2], SLOT.title[3]])}
+                    className="ws-tile ws-title"
+                >
                     <div className={`sliding-x${isOpen ? " is-visible" : ""}`}>
-                        <h1>
-                            {meta.title}
-                        </h1>
+                        <h1 ref={titleRef}>{meta.title}</h1>
                     </div>
                 </div>
 

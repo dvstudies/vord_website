@@ -6,7 +6,9 @@
 .participants {
     position: fixed;
     right: calc(var(--grid-size) * 2 + var(--grid-offset-x));
-    top: calc(var(--grid-size) * 2);
+    /* row 3: starts under the 2-cell title box (rows 1–2), level with
+       the text column, so the two never overlap on narrower grids */
+    top: calc(var(--grid-size) * 3);
     width: calc(var(--grid-size) * 6);
     display: flex;
     flex-direction: column;

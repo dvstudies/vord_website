@@ -4,6 +4,7 @@ import { parseFrontmatter, parseMarkdown } from "../utils/parseMarkdown.js";
 import { useSlideEntered } from "../hooks/SlideEnteredContext.jsx";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import SlidingY from "./SlidingY.jsx";
+import TitleBox from "./TitleBox.jsx";
 import Colophon from "./Colophon.jsx";
 import "./About.css";
 
@@ -17,11 +18,7 @@ export default function About() {
 
     return (
         <div>
-            <div className={`header`}>
-                <div className={`sliding-x${isOpen ? " is-visible" : ""}`}>
-                    <h1>{meta.title}</h1>
-                </div>
-            </div>
+            <TitleBox title={meta.title} isOpen={isOpen} />
             {/* Two columns on the grid, see .about-columns in About.css:
                 about_1 (prose) 9 cells | 1-cell gutter | about_2 (team,
                 contact, acknowledgements) 9 cells. Both are direct children
