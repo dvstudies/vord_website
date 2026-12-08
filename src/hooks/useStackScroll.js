@@ -192,7 +192,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
     // plain scrollIntoView on them doesn't work; we compute the document
     // scroll position that corresponds to that slide's settle point.
     const scrollToId = useCallback(
-        (navId) => {
+        (navId, { instant = false } = {}) => {
             const stage = stageRef.current;
             if (!stage) return;
             const slideList = slides;
@@ -206,7 +206,10 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             const targetProgress = index / segments;
             const targetY = docTop + targetProgress * (stageHeight - vh);
 
-            window.scrollTo({ top: targetY, behavior: "smooth" });
+            window.scrollTo({
+                top: targetY,
+                behavior: instant ? "instant" : "smooth",
+            });
             // eslint-disable-next-line react-hooks/exhaustive-deps
         },
         [slides],

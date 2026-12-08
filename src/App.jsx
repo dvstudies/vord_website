@@ -16,10 +16,29 @@ import "./styles/animations.css";
 
 const MAX_LOAD_WAIT_MS = 48000;
 
+// Direct URLs for individual slides, e.g. /vord_website/thinking_with_images.
+// The build writes a copy of index.html for each route (see vite.config.js).
+const DEEP_LINKS = { thinking_with_images: "workshop" };
+const BASE = import.meta.env.BASE_URL;
+
+function getDeepLinkSection() {
+    const path = window.location.pathname
+        .slice(BASE.length - 1)
+        .replace(/^\/+|\/+$/g, "");
+    return DEEP_LINKS[path] ?? null;
+}
+
+function pathForSection(navId) {
+    const route = Object.keys(DEEP_LINKS).find((k) => DEEP_LINKS[k] === navId);
+    return route ? `${BASE}${route}` : BASE;
+}
+
 export default function App() {
     const [artwork, setArtworkData] = useState(null);
     const [activeSection, setActiveSection] = useState("landing");
-    const [loaded, setLoaded] = useState(false);
+    // Arriving on a deep link skips the landing loader and opens that slide.
+    const [deepLinkSection] = useState(getDeepLinkSection);
+    const [loaded, setLoaded] = useState(Boolean(deepLinkSection));
 
     const posts = useMemo(loadPosts, []);
     const stackRef = useRef(null);
@@ -108,6 +127,29 @@ export default function App() {
         const fallback = setTimeout(() => setLoaded(true), MAX_LOAD_WAIT_MS);
         return () => clearTimeout(fallback);
     }, []);
+
+    // Jump straight to the deep-linked slide once the content slides exist.
+    const deepLinkDone = useRef(false);
+    const deepLinkArrived = useRef(false);
+    useEffect(() => {
+        if (!loaded || !deepLinkSection || deepLinkDone.current) return;
+        deepLinkDone.current = true;
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        stackRef.current?.scrollToId(deepLinkSection, { instant: true });
+    }, [loaded, deepLinkSection]);
+
+    // Keep the address bar in step with the slide, so the URL can be shared.
+    useEffect(() => {
+        if (!loaded) return;
+        // On a deep link, wait until the jump has landed before syncing.
+        if (activeSection === deepLinkSection) deepLinkArrived.current = true;
+        if (deepLinkSection && !deepLinkArrived.current) return;
+        const target = pathForSection(activeSection);
+        const current = window.location.pathname.replace(/\/+$/, "") || "/";
+        if (current !== (target.replace(/\/+$/, "") || "/")) {
+            history.replaceState(null, "", target + window.location.hash);
+        }
+    }, [activeSection, loaded, deepLinkSection]);
 
     function scrollToSection(id) {
         stackRef.current?.scrollToId(id);
