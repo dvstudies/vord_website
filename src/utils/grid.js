@@ -54,16 +54,25 @@ export function computeGridMetrics(
     targetRows = GRID_ROWS.desktop,
 ) {
     const rows = Math.max(1, Math.round(targetRows));
-    const cellSize = height / rows;
+    // Round the cell size FIRST, then derive cols/offsetX from that same
+    // rounded value. Deriving cols from the precise (unrounded) cellSize
+    // while the canvas/CSS actually draw with the rounded one makes the
+    // two drift apart as columns accumulate: e.g. at a 900px-tall mobile
+    // viewport, 24 rows gives a precise cellSize of 37.5, rounded to 38 —
+    // ten columns at 38px instead of 37.5px eats 5 extra px that the
+    // left/right split never accounted for, leaving a left margin of 19px
+    // but a real right margin of only 13px. Every right-anchored box
+    // (nav, credits, participants, the title/text columns) was built
+    // assuming the margin is the same on both sides, so that drift showed
+    // up as the right edge of everything sitting off the grid. Rounding
+    // first keeps cols/offsetX consistent with what's actually rendered,
+    // so left and right margins can differ by at most the unavoidable
+    // 1px of integer rounding.
+    const cellSize = Math.max(1, Math.round(height / rows));
     const cols = Math.max(1, Math.floor(width / cellSize));
-    const offsetX = (width - cols * cellSize) / 2;
+    const offsetX = Math.round((width - cols * cellSize) / 2);
 
-    return {
-        cellSize: Math.round(cellSize),
-        rows,
-        cols,
-        offsetX: Math.round(offsetX),
-    };
+    return { cellSize, rows, cols, offsetX };
 }
 
 // Publishes the current grid metrics as CSS custom properties on the root

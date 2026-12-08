@@ -22,7 +22,11 @@ function resolveImage(filename) {
     const match = Object.entries(blogImages).find(([path]) =>
         path.endsWith(`/${filename}`),
     );
-    return match ? match[1] : null;
+    if (match) return match[1];
+    // Not a bundled blog image → treat it as a file in /public, prefixed
+    // with the Vite base so it resolves from the site root on every route
+    // (e.g. /vord_website/thinking_with_images/).
+    return `${import.meta.env.BASE_URL}${filename.replace(/^\/+/, "")}`;
 }
 
 function parseParticipants(raw) {

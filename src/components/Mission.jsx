@@ -16,7 +16,7 @@ export default function Mission() {
     return (
         <div>
             <TitleBox title={meta.title} isOpen={isOpen} />
-            <SlidingY open={isOpen}>
+            <SlidingY open={isOpen} className="content-sliding-y">
                 <div
                     className="content-body w"
                     dangerouslySetInnerHTML={{ __html: html }}

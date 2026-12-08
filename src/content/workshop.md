@@ -1,10 +1,10 @@
 ---
 title: Thinking with Images
 date: 2026-12-11
-time: 9:30–15:00
+time: 9:30–15:30
 venue: University of Zurich
 room: KOL-G-212
-note: Open to the public and streamed online
+note: Open to the public
 register: https://forms.gle/74QupmTrZKmdyMkZ9
 ---
 
@@ -28,7 +28,7 @@ The workshop concludes VORD2 while opening its next phase towards shared framewo
 Presentation by A. Zapata and D. Negueruela (UZH)
 
 **10:20–11:00** — Roundtable 1: Questions on Visual Research
-Nuria Rodríguez Ortega (University of Málaga), Stephanie Santschi (UZH), Joanna Sleigh (ETH), Sonja Gasser (SKKG) and others to be confirmed
+Nuria Rodríguez Ortega (University of Málaga),Stephanie Santschi (UZH), Joanna Sleigh (ETH) Sonja Gasser (SKKG)
 
 **11:00–11:15** — Coffee & Q&A
 
@@ -44,6 +44,6 @@ Demo (Benchmarks/Segmentation/Retrieval)
 **13:00–14:00** — Lunch (catering)
 
 **14:00–15:00** — Roundtable 2: Evolution, Convergence or Mutation of Disciplines
-moderated by VORD2 team, with G. Sarkaz Farsi (UZH), M. Delbeke (ETH), D. Berndt (UZH), T. Hänsli (UZH), A. Conti (Art Recognition), S. Prinz (ZHdK)
+Golnaz Sarkar Farshi (UZH), Daniel Berndt (UZH), Alessandra Conti (Art Recognition), Maarten Delbeke (ETH), Sophia Prinz (ZHDK) and Thomas Hänsli (ETH-UZH)
 
 **15:00** — Closing Remarks

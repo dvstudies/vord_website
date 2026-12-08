@@ -1,5 +1,11 @@
 ---
 title: Mission
+gallery: [
+    { "src": "vord1/vord_1.png", "alt": "VORD interface — Sort view" },
+    { "src": "vord1/vord_2.png", "alt": "VORD interface — MetaSearch view" },
+    { "src": "vord1/vord_3.png", "alt": "VORD interface — PickChoose view" },
+    { "src": "vord1/vord_4.png", "alt": "VORD interface — ColorWheel view" }
+]
 ---
 
 VORD, in its conception, aims at apparently very technical objectives. We build open benchmarks for vision-language models (VLMs), fine-tune small models on art-historical tasks, and develop a chatbot for the visual humanities. But while working on these we have constated that current VLMs are epistemologically impoverished from a humanities perspective. while they excel at description, captioning, and rudimentary comparison, they have no explicit model of how images function as tools of thought because they lack an epistemology of the image that includes the humanities and considers the actual research practices carefully. 

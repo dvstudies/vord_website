@@ -31,6 +31,15 @@
 
 /* ── Tile ─────────────────────────── */
 
+/* Wraps .ws-date + .ws-time (see Workshop.jsx) only so the mobile
+   fallback below can lay them out as a pair — display: contents
+   removes the wrapper itself from the desktop CSS grid entirely, so
+   both tiles stay direct grid items there, placed exactly as before
+   by their own inline grid-column/grid-row styles. */
+.ws-date-time {
+    display: contents;
+}
+
 .ws-tile {
     position: relative;
     min-width: 0;
@@ -311,6 +320,102 @@
 
     .ws-prog {
         grid-template-columns: calc(var(--grid-size) * 2) 1fr;
+    }
+}
+
+/* Mobile only (narrower than the aspect-ratio fallback also covers
+   narrow desktop/tablet, which keeps its normal all-scrolls-together
+   behaviour): keep the title and Register always on screen no matter
+   where in the Programme list is scrolled, by sticking them to the
+   top/bottom of .ws-board's own scroll instead of letting them travel
+   with everything else. position: sticky (not fixed) so both tiles
+   keep their normal place — and size — in the stacked flex column,
+   and only pin once scrolling would carry them past it. z-index lifts
+   them above the programme tiles passing underneath; each tile's own
+   opaque background (set above) keeps that content from showing
+   through. Keep in sync with MOBILE_BREAKPOINT in utils/grid.js. */
+@media (max-aspect-ratio: 23/15) and (max-width: 640px) {
+    .ws-title {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .ws-register {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+
+    /* Title: a proper 2-cell header, centered, same convention as
+       every other slide's .header:not(.sub) in global.css — min-height
+       rather than a hard cap, so a title that still needs a touch more
+       room after wrapping isn't clipped. */
+    .ws-title {
+        min-height: calc(var(--grid-size) * 2);
+        justify-content: center;
+    }
+
+    /* The broader fallback above sets white-space: normal (for titles
+       long enough to need wrapping) and font-size 0.9 — together they
+       made "Thinking with Images" wrap to two lines that, at that
+       size, no longer fit the 2-cell min-height. A slightly smaller
+       single-line title fits the 2 cells exactly instead, matching
+       how the desktop board sizes this same title (nowrap, box fit to
+       the text) rather than the wrap-and-grow pattern other slides'
+       (longer, more variable) body headers use. */
+    .ws-title h1 {
+        font-size: calc(var(--grid-size) * 0.75);
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Date + time: a two-column row — date on the left (2 cells
+       tall), start/end time stacked on the right (1 cell each, so the
+       pair matches date's height). .ws-date-time is display: contents
+       everywhere else, so this is the only place it actually acts as
+       a flex row. */
+    .ws-date-time {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .ws-date {
+        flex: 3 1 0;
+        /* back to the base column arrangement (weekday / big day /
+           month+year stacked) — the mobile-wide row arrangement from
+           the full-width version doesn't fit this narrower column */
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: calc(var(--grid-size) * 2);
+    }
+
+    .ws-date__day {
+        font-size: calc(var(--grid-size) * 0.65);
+    }
+
+    .ws-time {
+        flex: 2 1 0;
+        display: flex;
+        flex-direction: column;
+        min-height: calc(var(--grid-size) * 2);
+    }
+
+    .ws-time > span {
+        flex: 1 1 50%;
+    }
+
+    /* Start/end are now stacked, not side by side — a top hairline
+       between them instead of the desktop's left one. */
+    .ws-time > span + span {
+        border-left: none;
+        border-top: 1px solid var(--ws-line);
+    }
+
+    .ws-note {
+        justify-content: center;
+        text-align: center;
     }
 }
 

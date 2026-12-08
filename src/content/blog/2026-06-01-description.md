@@ -2,7 +2,7 @@
 date: 2026-06-01
 title: Methodology
 location: Thinking with Images Workshops
-img:
+img: methodology.png
 ---
 
 We have intentionally designed a method that remains very simple and underdefined, precisely to provide room for more unmediated and useful results. In our Show & Tell sessions, researchers brings one to three images and reflects, without a script, on how they think with them, followed by a moderated discussion. Each session is, in the anthropological sense, a thick description of a single researcher's visual reasoning performed live. The goal is not the ultimate authoritative interpretation of the image, but the explication of an usually invisible choreography between the researcher's gaze, their conceptual vocabulary, and the affordances of the image.

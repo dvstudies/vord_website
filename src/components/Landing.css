@@ -15,6 +15,35 @@
     overflow: hidden;
 }
 
+/* Credits is a "dropup": it opens upward instead of down, so its
+   reveal should mirror a dropdown's top-to-bottom slide — i.e. slide
+   bottom-to-top — instead of just reusing the dropdown's animation
+   as-is. Two things about the plain .sliding-y/.cell defaults assume a
+   top-anchored dropdown and need overriding here:
+   .cell's own justify-content: space-evenly (global.css) centers a
+   lone child — fine when the box is already full height, but while
+   the row is still animating open it makes the text look like it's
+   growing from the middle instead of sliding up from the button.
+   flex-end keeps it pinned to the bottom (nearest the button), so
+   opening progressively reveals more of it upward.
+   .sliding-y's shared entrance transform (animations.css) offsets the
+   content *above* its resting place (translateY(-14px) → 0), which
+   reads as "slide down" — the mirror image enters from *below*
+   instead (translateY(14px) → 0), reading as "slide up". Scoped to
+   #credits (ID beats animations.css's .sliding-y.sliding-y rule on
+   specificity alone) so News' real dropdown is untouched. */
+#credits .cell.scrollable {
+    justify-content: flex-end;
+}
+
+#credits .sliding-y > * {
+    transform: translateY(14px);
+}
+
+#credits .sliding-y.is-open > * {
+    transform: translateY(0);
+}
+
 #news {
     position: fixed;
     z-index: 2;

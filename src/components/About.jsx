@@ -17,14 +17,14 @@ export default function About() {
     const isOpen = useLatchedTrue(entered);
 
     return (
-        <div>
+        <div className="about-root">
             <TitleBox title={meta.title} isOpen={isOpen} />
             {/* Two columns on the grid, see .about-columns in About.css:
                 about_1 (prose) 9 cells | 1-cell gutter | about_2 (team,
                 contact, acknowledgements) 9 cells. Both are direct children
                 of SlidingY so each keeps the slide-in + scroll-when-settled
                 behaviour from animations.css. */}
-            <SlidingY open={isOpen} className="about-columns">
+            <SlidingY open={isOpen} className="content-sliding-y about-columns">
                 <div
                     className="content-body b shorter about-col about-col--main"
                     dangerouslySetInnerHTML={{ __html: html1 }}

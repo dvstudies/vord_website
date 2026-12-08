@@ -248,18 +248,15 @@ function resizeCanvas(canvas, ctx, state) {
     state.width = width;
     state.height = height;
 
-    const { cellSize, rows, cols, offsetX } = computeGridMetrics(
-        width,
-        height,
-        getTargetRows(width),
-    );
+    const metrics = computeGridMetrics(width, height, getTargetRows(width));
+    const { cellSize, rows, cols, offsetX } = metrics;
 
     state.cellSize = cellSize;
     state.rows = rows;
     state.cols = cols;
     state.offsetX = offsetX;
 
-    publishGridCssVars({ cellSize, offsetX });
+    publishGridCssVars(metrics);
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);

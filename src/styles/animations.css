@@ -123,3 +123,37 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Mobile: the title wipe-reveal and the body-text-box slide-reveal
+   are glitchy at this breakpoint (Iacopo: "bugged") — same treatment
+   as prefers-reduced-motion above (show the final, fully-open state
+   immediately, no transition), but scoped to just titles
+   (.header:not(.sub) .sliding-x — see TitleBox.jsx) and the SlidingY
+   wrapping a slide's body text (.content-sliding-y — see Blog.jsx /
+   Mission.jsx / About.jsx), not every .sliding-x/.sliding-y on the
+   site: the Participants/Credits/News toggle dropdowns are a
+   different, click-driven kind of animation and keep working as
+   before. The doubled .content-sliding-y class matches this file's
+   own specificity trick (e.g. .sliding-y.sliding-y above) so this
+   wins regardless of where it sits in the cascade. Keep in sync with
+   MOBILE_BREAKPOINT in utils/grid.js. */
+@media (max-width: 640px) {
+    .header:not(.sub) .sliding-x,
+    .content-sliding-y.content-sliding-y,
+    .content-sliding-y.content-sliding-y > * {
+        transition: none;
+    }
+
+    .header:not(.sub) .sliding-x {
+        grid-template-columns: 1fr;
+    }
+
+    .content-sliding-y.content-sliding-y {
+        grid-template-rows: 1fr;
+    }
+
+    .content-sliding-y.content-sliding-y > * {
+        transform: none;
+        overflow-y: auto;
+    }
+}

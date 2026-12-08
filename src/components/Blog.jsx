@@ -12,12 +12,18 @@ export default function Blog({ post }) {
     const entered = useSlideEntered();
     const isOpen = useLatchedTrue(entered);
     const [participantsOpen, setParticipantsOpen] = useState(false);
+    // Gallery card last hovered: stays on top after the pointer leaves,
+    // until another card is hovered (no snap back to the stacking order).
+    const [frontCard, setFrontCard] = useState(null);
 
     if (!post) return null;
 
     return (
         <article className="post">
-            <TitleBox title={post.title} isOpen={isOpen} />
+            <TitleBox
+                title={post.title}
+                isOpen={isOpen}
+            />
             {(post.date || post.location) && (
                 <div className="header sub b">
                     <p className="t-code">
@@ -29,7 +35,7 @@ export default function Blog({ post }) {
                     </p>
                 </div>
             )}
-            <SlidingY open={isOpen}>
+            <SlidingY open={isOpen} className="content-sliding-y">
                 <div
                     className="content-body shorter b"
                     dangerouslySetInnerHTML={{ __html: post.html }}
@@ -65,16 +71,36 @@ export default function Blog({ post }) {
                 )}
             </div>
 
+            {post.gallery?.length > 0 && (
+                <div
+                    className={`gallery${isOpen ? " is-open" : ""}`}
+                    style={{ "--count": post.gallery.length }}
+                >
+                    {post.gallery.map((item, i) => (
+                        <figure
+                            key={item.src}
+                            className="gallery__card"
+                            style={{
+                                "--i": i,
+                                zIndex: frontCard === i ? 10 : undefined,
+                            }}
+                            onPointerEnter={() => setFrontCard(i)}
+                        >
+                            <img
+                                src={item.src}
+                                alt={item.alt}
+                                loading="lazy"
+                            />
+                        </figure>
+                    ))}
+                </div>
+            )}
+
             {post.img && (
                 <div className="img">
                     <img
                         src={post.img}
                         alt={post.title}
-                        style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                        }}
                     />
                 </div>
             )}

@@ -3,6 +3,18 @@
     padding: 48px 48px 120px clamp(20px, 2.5vw, 40px);
 }
 
+/* About's root. .stack-slide is `display: flex; flex-direction: row`,
+   and a plain unclassed <div> there shrinks to fit its content instead
+   of filling the row (the same reason Blog.jsx's root needs `.post`'s
+   width: 100%; height: 100% — see Blog.css). Without this, the header
+   and .about-columns measure their own auto margins against this
+   wrapper's shrunk width instead of the slide's real width, landing
+   them off the grid on the right. */
+.about-root {
+    width: 100%;
+    height: 100%;
+}
+
 /* .about-body {
     padding-left: clamp(52px, 6.5vw, 104px);
     max-width: 760px;

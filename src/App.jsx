@@ -21,6 +21,22 @@ const MAX_LOAD_WAIT_MS = 48000;
 const DEEP_LINKS = { thinking_with_images: "workshop" };
 const BASE = import.meta.env.BASE_URL;
 
+// Mission gallery: frontmatter paths are relative to /public and get the
+// Vite base prefixed here, so they resolve from the site root on every
+// route (e.g. /vord_website/thinking_with_images/ still loads
+// /vord_website/vord1/…, not …/thinking_with_images/vord1/…).
+function parseGallery(raw) {
+    if (!raw) return [];
+    try {
+        return JSON.parse(raw).map((item) => ({
+            src: `${BASE}${String(item.src).replace(/^\/+/, "")}`,
+            alt: item.alt || "",
+        }));
+    } catch {
+        return [];
+    }
+}
+
 function getDeepLinkSection() {
     const path = window.location.pathname
         .slice(BASE.length - 1)
@@ -52,6 +68,7 @@ export default function App() {
             location: meta.location || "",
             img: null,
             participants: [],
+            gallery: parseGallery(meta.gallery),
             html: parseMarkdown(body),
             nav: meta.nav || meta.title || "Mission",
         };

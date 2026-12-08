@@ -283,12 +283,14 @@ hr {
     .header.sub,
     .content-body {
         width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
-        margin-left: calc(var(--grid-offset-x) + var(--grid-size));
-        margin-right: calc(var(--grid-offset-x) + var(--grid-size));
-    }
-
-    .content-body {
-        max-width: calc(var(--grid-size) * 9);
+        /* auto, not a matching fixed value: if anything ever caps width
+           below this (as .content-body's old max-width used to), fixed
+           left+right margins over-constrain the box and the browser
+           silently drops margin-right, leaving all the slack on one
+           side instead of centering. auto re-derives the correct
+           margin whatever the box's actual width ends up being. */
+        margin-left: auto;
+        margin-right: auto;
     }
 
     /* Slide titles: wrap and centre instead of a single nowrap line

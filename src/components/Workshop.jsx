@@ -170,34 +170,41 @@ export default function Workshop() {
                     </div>
                 </div>
 
-                {date && (
-                    <div
-                        {...tile(SLOT.date)}
-                        className="ws-tile ws-date"
-                    >
-                        <span className="ws-mono">{date.weekday}</span>
-                        <span className="ws-date__day">{date.day}</span>
-                        <span className="ws-mono">
-                            {date.month} {date.year}
-                        </span>
-                    </div>
-                )}
-
-                {meta.time && (
-                    <div
-                        {...tile(SLOT.time)}
-                        className="ws-tile ws-time"
-                    >
-                        {meta.time.split(/[–-]/).map((t, k) => (
-                            <span
-                                key={k}
-                                className="ws-mono"
-                            >
-                                {t.trim()}
+                {/* Grouped so the mobile fallback can lay date + time out
+                    as a two-column row (date left, start/end stacked
+                    right) without disturbing their own independent
+                    grid-column/row placement on the desktop board — see
+                    .ws-date-time's display: contents in Workshop.css. */}
+                <div className="ws-date-time">
+                    {date && (
+                        <div
+                            {...tile(SLOT.date)}
+                            className="ws-tile ws-date"
+                        >
+                            <span className="ws-mono">{date.weekday}</span>
+                            <span className="ws-date__day">{date.day}</span>
+                            <span className="ws-mono">
+                                {date.month} {date.year}
                             </span>
-                        ))}
-                    </div>
-                )}
+                        </div>
+                    )}
+
+                    {meta.time && (
+                        <div
+                            {...tile(SLOT.time)}
+                            className="ws-tile ws-time"
+                        >
+                            {meta.time.split(/[–-]/).map((t, k) => (
+                                <span
+                                    key={k}
+                                    className="ws-mono"
+                                >
+                                    {t.trim()}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
 
                 {(meta.venue || meta.room) && (
                     <div
