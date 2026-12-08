@@ -4,7 +4,7 @@ import "./Brand.css";
 // (not inside the Landing slide) so it keeps floating above every
 // slide, as it did when the Landing was a separate fixed layer.
 export function BrandAttribution({ opacity = 1 }) {
-    const logoUrl = "dvs-svg-uz_bright.png";
+    const logoUrl = `${import.meta.env.BASE_URL}dvs-svg-uz_bright.png`;
 
     return (
         <div
