@@ -3,7 +3,7 @@ import Grid from "./Grid/Grid.jsx";
 import Brand from "./Brand.jsx";
 import LoopXButton from "./LoopXButton.jsx";
 import SlidingY from "./SlidingY.jsx";
-import { parseFrontmatter, parseMarkdown } from "../utils/parseMarkdown.js";
+import { parseFrontmatter, inline } from "../utils/parseMarkdown.js";
 
 import "./Landing.css";
 
@@ -58,11 +58,28 @@ function Credits({ artwork }) {
     );
 }
 
-function News({}) {
+// news.md body = one paragraph per item, each starting with `**date**`.
+// Split into { date, text } so the dropdown can reuse the Programme
+// tile typography (mono date column + Switzer title), see Workshop.css.
+const NEWS_ITEM = /^\*\*(.+?)\*\*\s*([\s\S]*)$/;
+
+function parseNews(body = "") {
+    return body
+        .replace(/\r\n?/g, "\n")
+        .split(/\n\s*\n+/)
+        .map((b) => b.trim().replace(/\n/g, " "))
+        .filter(Boolean)
+        .map((b) => {
+            const m = b.match(NEWS_ITEM);
+            return m ? { date: m[1], text: m[2] } : { date: "", text: b };
+        });
+}
+
+function News() {
     const [open, setOpen] = useState(false);
     const newsMd = Object.values(newsModules)[0] ?? "";
     const { body } = parseFrontmatter(newsMd);
-    const html = parseMarkdown(body);
+    const items = parseNews(body);
 
     return (
         <div id="news">
@@ -73,10 +90,22 @@ function News({}) {
                 aria-expanded={open}
             />
             <SlidingY open={open}>
-                <div
-                    className="cell scrollable"
-                    dangerouslySetInnerHTML={{ __html: html }}
-                />
+                <div className="cell scrollable news-list">
+                    {items.map((it, k) => (
+                        <div
+                            key={k}
+                            className="news-item"
+                        >
+                            <span className="news-item__date">{it.date}</span>
+                            <p
+                                className="news-item__text"
+                                dangerouslySetInnerHTML={{
+                                    __html: inline(it.text),
+                                }}
+                            />
+                        </div>
+                    ))}
+                </div>
             </SlidingY>
         </div>
     );

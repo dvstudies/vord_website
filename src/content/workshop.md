@@ -3,7 +3,7 @@ title: Thinking with Images
 date: 2026-12-11
 time: 9:30–15:00
 venue: University of Zurich
-room: KO2-F-174
+room: KOL-G-212
 note: Open to the public and streamed online
 register: https://forms.gle/74QupmTrZKmdyMkZ9
 ---

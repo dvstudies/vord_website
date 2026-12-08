@@ -13,7 +13,10 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: flex-start;
+    /* stretch, not flex-start: the dropdown (SlidingY + its cell) takes
+       the same width as the PARTICIPANTS button instead of shrinking to
+       its text */
+    align-items: stretch;
     max-height: calc(var(--grid-size) * 8);
 
     overflow: hidden;

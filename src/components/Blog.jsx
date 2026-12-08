@@ -29,7 +29,7 @@ export default function Blog({ post }) {
                     </p>
                 </div>
             )}
-            <SlidingY open={entered}>
+            <SlidingY open={isOpen}>
                 <div
                     className="content-body shorter b"
                     dangerouslySetInnerHTML={{ __html: post.html }}

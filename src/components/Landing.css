@@ -30,6 +30,57 @@
     overflow: hidden;
 }
 
+/* ── News dropdown ─────────────────────────
+   Same typography as the Workshop Programme tiles (.ws-prog in
+   Workshop.css): mono uppercase date column + regular detail text.
+   Items are separated by the same hairline the tiles use. */
+
+#news .news-list {
+    justify-content: flex-start;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+#news .news-item {
+    display: grid;
+    grid-template-columns: calc(var(--grid-size) * 1.25) 1fr;
+    column-gap: calc(var(--in-padding) * 0.5);
+    align-items: start;
+    padding-block: var(--in-padding);
+}
+
+#news .news-item + .news-item {
+    border-top: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+#news .news-item__date {
+    padding-top: 0.15em;
+    font-family: var(--font-code);
+    font-size: calc(12px * var(--font-scale));
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* body text, same as the Programme item details (.ws-prog__detail) */
+#news .news-item__text {
+    margin: 0;
+    font-family: var(--font-secondary);
+    font-weight: 400;
+    font-size: calc(13px * var(--font-scale));
+    line-height: 1.4;
+    opacity: 0.8;
+}
+
+#news .news-item__text a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+}
+
 /* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js */
 @media (max-width: 640px) {
     #news {

@@ -154,7 +154,7 @@ export default function Workshop() {
     });
 
     return (
-        <div className={`ws${entered ? " is-open" : ""}`}>
+        <div className={`ws${isOpen ? " is-open" : ""}`}>
             <div className="ws-board">
                 <div
                     {...tile([

@@ -24,7 +24,7 @@ export default function About() {
                 contact, acknowledgements) 9 cells. Both are direct children
                 of SlidingY so each keeps the slide-in + scroll-when-settled
                 behaviour from animations.css. */}
-            <SlidingY open={entered} className="about-columns">
+            <SlidingY open={isOpen} className="about-columns">
                 <div
                     className="content-body b shorter about-col about-col--main"
                     dangerouslySetInnerHTML={{ __html: html1 }}
