@@ -2,11 +2,13 @@
     position: fixed;
     top: 0;
     left: var(--grid-offset-x);
-    padding: var(--in-padding);
+    /* Occupy exactly the first 3 grid cells of the top row and centre the logo in them */
+    width: calc(var(--grid-size) * 3);
+    height: var(--grid-size);
     z-index: 10;
     display: flex;
-    flex-direction: column;
-    gap: 1px;
+    align-items: center;
+    justify-content: center;
     color: #fff;
     pointer-events: none;
     user-select: none;
@@ -15,16 +17,10 @@
 }
 
 .brand-attribution img {
-    width: 200px;
-    height: auto;
+    width: 75%;
+    max-height: 70%;
+    object-fit: contain;
     display: block;
-}
-
-/* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js */
-@media (max-width: 640px) {
-    .brand-attribution img {
-        width: 100px;
-    }
 }
 
 .brand-attribution span {

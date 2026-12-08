@@ -15,8 +15,18 @@ import "./Workshop.css";
 // after it (until the next `**time** —`) is that item's detail text.
 
 const MONTHS = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
 ];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -93,9 +103,9 @@ const SLOT = {
         [9, 6, 4, 2], // 10:00 talk
         [9, 6, 6, 2], // 10:20 roundtable 1
         [9, 6, 8, 1], // 11:00 coffee
-        [15, 6, 1, 3], // 11:15 perception → reasoning
-        [15, 6, 4, 1], // 13:00 lunch
-        [15, 6, 5, 3], // 14:00 roundtable 2
+        [15, 6, 1, 4], // 11:15 perception → reasoning
+        [15, 6, 5, 1], // 13:00 lunch
+        [15, 6, 6, 2], // 14:00 roundtable 2
         [15, 6, 8, 1], // 15:00 closing
     ],
     // one-row looping strip right under the programme, spanning both
@@ -112,7 +122,12 @@ function place([c, w, r, h]) {
 }
 
 function Html({ as: Tag = "p", text, ...rest }) {
-    return <Tag dangerouslySetInnerHTML={{ __html: inline(text) }} {...rest} />;
+    return (
+        <Tag
+            dangerouslySetInnerHTML={{ __html: inline(text) }}
+            {...rest}
+        />
+    );
 }
 
 export default function Workshop() {
@@ -142,7 +157,12 @@ export default function Workshop() {
         <div className={`ws${entered ? " is-open" : ""}`}>
             <div className="ws-board">
                 <div
-                    {...tile([SLOT.title[0], titleCells, SLOT.title[2], SLOT.title[3]])}
+                    {...tile([
+                        SLOT.title[0],
+                        titleCells,
+                        SLOT.title[2],
+                        SLOT.title[3],
+                    ])}
                     className="ws-tile ws-title"
                 >
                     <div className={`sliding-x${isOpen ? " is-visible" : ""}`}>
@@ -151,7 +171,10 @@ export default function Workshop() {
                 </div>
 
                 {date && (
-                    <div {...tile(SLOT.date)} className="ws-tile ws-date">
+                    <div
+                        {...tile(SLOT.date)}
+                        className="ws-tile ws-date"
+                    >
                         <span className="ws-mono">{date.weekday}</span>
                         <span className="ws-date__day">{date.day}</span>
                         <span className="ws-mono">
@@ -161,9 +184,15 @@ export default function Workshop() {
                 )}
 
                 {meta.time && (
-                    <div {...tile(SLOT.time)} className="ws-tile ws-time">
+                    <div
+                        {...tile(SLOT.time)}
+                        className="ws-tile ws-time"
+                    >
                         {meta.time.split(/[–-]/).map((t, k) => (
-                            <span key={k} className="ws-mono">
+                            <span
+                                key={k}
+                                className="ws-mono"
+                            >
                                 {t.trim()}
                             </span>
                         ))}
@@ -171,20 +200,29 @@ export default function Workshop() {
                 )}
 
                 {(meta.venue || meta.room) && (
-                    <div {...tile(SLOT.place)} className="ws-tile ws-place">
+                    <div
+                        {...tile(SLOT.place)}
+                        className="ws-tile ws-place"
+                    >
                         <p>{meta.venue}</p>
                         <p className="ws-mono">{meta.room}</p>
                     </div>
                 )}
 
                 {meta.note && (
-                    <div {...tile(SLOT.note)} className="ws-tile ws-note">
+                    <div
+                        {...tile(SLOT.note)}
+                        className="ws-tile ws-note"
+                    >
                         <p className="ws-mono">{meta.note}</p>
                     </div>
                 )}
 
                 {question && (
-                    <div {...tile(SLOT.question)} className="ws-tile ws-question">
+                    <div
+                        {...tile(SLOT.question)}
+                        className="ws-tile ws-question"
+                    >
                         <Html text={question} />
                     </div>
                 )}
@@ -200,7 +238,10 @@ export default function Workshop() {
                 ))}
 
                 {programme.length > 0 && (
-                    <div {...tile(SLOT.progLabel)} className="ws-tile ws-prog-label">
+                    <div
+                        {...tile(SLOT.progLabel)}
+                        className="ws-tile ws-prog-label"
+                    >
                         <h2>Programme</h2>
                     </div>
                 )}
@@ -215,9 +256,16 @@ export default function Workshop() {
                     >
                         <span className="ws-mono ws-prog__time">{it.time}</span>
                         <div className="ws-prog__body">
-                            <Html className="ws-prog__title" text={it.title} />
+                            <Html
+                                className="ws-prog__title"
+                                text={it.title}
+                            />
                             {it.details.map((d, j) => (
-                                <Html key={j} className="ws-prog__detail" text={d} />
+                                <Html
+                                    key={j}
+                                    className="ws-prog__detail"
+                                    text={d}
+                                />
                             ))}
                         </div>
                     </div>

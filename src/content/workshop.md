@@ -14,7 +14,7 @@ How do scholars think with images, and how can we meaningfully compare these pra
 
 ## Description
 
-The concluding public workshop of the VORD2 Visual Open Research Data project presents the results of a series of experimental *Thinking with Images* sessions in which researchers made explicit how images generate questions, support interpretation, resist classification, and redirect scholarly inquiry.
+The concluding public workshop of the VORD2 Visual Open Research Data project presents the results of a series of experimental _Thinking with Images_ sessions in which researchers made explicit how images generate questions, support interpretation, resist classification, and redirect scholarly inquiry.
 
 Presentations and demos will connect qualitative analysis of image-based epistemic practices with computational work on visual reasoning, segmentation, retrieval and benchmarking. An afternoon roundtable will bring together scholars from art history, visual studies, digital humanities, AI and research infrastructures to discuss how future open research tools might support, and not flatten, the plurality, ambiguity and situated character of visual knowledge.
 
@@ -28,20 +28,22 @@ The workshop concludes VORD2 while opening its next phase towards shared framewo
 Presentation by A. Zapata and D. Negueruela (UZH)
 
 **10:20–11:00** — Roundtable 1: Questions on Visual Research
-Ewa Machotka (UZH), Stephanie Santschi (UZH), Joanna Sleigh (ETH), Sonja Gasser (SKKG) and others to be confirmed.
+Nuria Rodríguez Ortega (University of Málaga), Stephanie Santschi (UZH), Joanna Sleigh (ETH), Sonja Gasser (SKKG) and others to be confirmed
 
 **11:00–11:15** — Coffee & Q&A
 
 **11:15–13:00** — From Visual Perception to Grounded Reasoning
-Presentation: "Evolving from VQArt-Bench 1 to 2", A. Alfarano and D. Negueruela
+Presentation “Evolving Benchmarks for AI4AH: VQArt bench v1 tand v2” - A. Alfarano (UZH) & D. Negueruela (UZH)
 
-Presentation: "Segmentation Pipeline for Rococo", A. Alfarano and M. Diaz (ETH)
+Presentation “From Pictures to Structured Scene Graph” - A. Alfarano (UZH) & M. Diaz (ETH)
 
-Demo: benchmarks, segmentation and retrieval
+Presentation “Searching across hundreds of Ancient Vases by Composition over Structured Scene Graphs” - F. Di Pasqua (UZH)
+
+Demo (Benchmarks/Segmentation/Retrieval)
 
 **13:00–14:00** — Lunch (catering)
 
 **14:00–15:00** — Roundtable 2: Evolution, Convergence or Mutation of Disciplines
-With Nuria Rodríguez Ortega (University of Málaga), Golnaz Sarkar Farsi (UZH), Daniel Berndt (UZH), Alessandra Conti (Art Recognition), and others to be confirmed.
+moderated by VORD2 team, with G. Sarkaz Farsi (UZH), M. Delbeke (ETH), D. Berndt (UZH), T. Hänsli (UZH), A. Conti (Art Recognition), S. Prinz (ZHdK)
 
 **15:00** — Closing Remarks
