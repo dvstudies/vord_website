@@ -5,7 +5,6 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
     const [open, setOpen] = useState(false);
     const navRef = useRef(null);
 
-    // Close on outside click and on Escape
     useEffect(() => {
         if (!open) return;
         const onPointer = (e) => {
@@ -41,7 +40,7 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
             className={`main-nav${open ? " main-nav--open" : ""}`}
             aria-label="Main navigation"
         >
-            <div className="nav-bar">
+            <div className="nav-bar b">
                 <NavIconButton
                     className="nav-home"
                     label="Back to home"
@@ -71,7 +70,7 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
 
             <ul
                 id="nav-menu"
-                className="nav-menu"
+                className="nav-menu b"
                 hidden={!open}
             >
                 {blogEntries.map(({ id, label }) => (
@@ -95,9 +94,6 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
     );
 }
 
-/* ---- Building blocks ---- */
-
-// One square grid cell in the top bar
 function NavIconButton({ className = "", label, onClick, children, ...rest }) {
     return (
         <button
@@ -111,11 +107,10 @@ function NavIconButton({ className = "", label, onClick, children, ...rest }) {
     );
 }
 
-// One row of the dropdown menu
 function NavItem({ label, active, onClick, className = "" }) {
     return (
         <button
-            className={`nav-btn ${className}${active ? " nav-btn--active" : ""}`.trim()}
+            className={`nav-btn ${className}${active ? " nav-btn--active w" : ""}`.trim()}
             onClick={onClick}
             aria-current={active ? "page" : undefined}
         >
@@ -123,8 +118,6 @@ function NavItem({ label, active, onClick, className = "" }) {
         </button>
     );
 }
-
-/* ---- Icons ---- */
 
 function HomeIcon() {
     return (
@@ -139,7 +132,6 @@ function HomeIcon() {
     );
 }
 
-// Speech balloon in front of an empty frame
 function EventIcon() {
     return (
         <svg
@@ -159,7 +151,6 @@ function EventIcon() {
     );
 }
 
-// Three bars; morph into an X via .main-nav--open in Nav.css
 function MenuIcon() {
     return (
         <>

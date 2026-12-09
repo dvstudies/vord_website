@@ -1,128 +1,31 @@
-#credits {
-    position: fixed;
-    z-index: 2;
-    right: calc(var(--grid-size) * 2 + var(--grid-offset-x));
-    bottom: calc(var(--grid-size) * 1);
-    width: calc(var(--grid-size) * 6);
-    max-height: calc(var(--grid-size) * 8);
-    display: flex;
-    /* button is the last DOM child; column-reverse puts it at the
-       bottom (where the box is pinned) and the opened panel grows
-       upward above it, instead of the button jumping around */
-    flex-direction: column-reverse;
-    align-items: flex-end;
+.credits {
+    right: var(--edge-x);
+    bottom: var(--grid-size);
     text-align: right;
-    overflow: hidden;
 }
 
-/* Credits is a "dropup": it opens upward instead of down, so its
-   reveal should mirror a dropdown's top-to-bottom slide — i.e. slide
-   bottom-to-top — instead of just reusing the dropdown's animation
-   as-is. Two things about the plain .sliding-y/.cell defaults assume a
-   top-anchored dropdown and need overriding here:
-   .cell's own justify-content: space-evenly (global.css) centers a
-   lone child — fine when the box is already full height, but while
-   the row is still animating open it makes the text look like it's
-   growing from the middle instead of sliding up from the button.
-   flex-end keeps it pinned to the bottom (nearest the button), so
-   opening progressively reveals more of it upward.
-   .sliding-y's shared entrance transform (animations.css) offsets the
-   content *above* its resting place (translateY(-14px) → 0), which
-   reads as "slide down" — the mirror image enters from *below*
-   instead (translateY(14px) → 0), reading as "slide up". Scoped to
-   #credits (ID beats animations.css's .sliding-y.sliding-y rule on
-   specificity alone) so News' real dropdown is untouched. */
-#credits .cell.scrollable {
-    justify-content: flex-end;
-}
-
-#credits .sliding-y > * {
-    transform: translateY(14px);
-}
-
-#credits .sliding-y.is-open > * {
-    transform: translateY(0);
-}
-
-#news {
-    position: fixed;
-    z-index: 2;
-    left: calc(var(--grid-size) * 2 + var(--grid-offset-x));
+.news {
     top: calc(var(--grid-size) * 2);
-    width: calc(var(--grid-size) * 6);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    max-height: calc(var(--grid-size) * 8);
-
-    overflow: hidden;
+    left: var(--edge-x);
 }
 
-/* ── News dropdown ─────────────────────────
-   Same typography as the Workshop Programme tiles (.ws-prog in
-   Workshop.css): mono uppercase date column + regular detail text.
-   Items are separated by the same hairline the tiles use. */
-
-#news .news-list {
+.news__list {
     justify-content: flex-start;
-    padding-top: 0;
-    padding-bottom: 0;
 }
 
-#news .news-item {
-    display: grid;
-    grid-template-columns: calc(var(--grid-size) * 1.25) 1fr;
-    column-gap: calc(var(--in-padding) * 0.5);
+.news__item {
     align-items: start;
     padding-block: var(--in-padding);
 }
 
-#news .news-item + .news-item {
-    border-top: 1px solid rgba(0, 0, 0, 0.22);
+.news__item + .news__item {
+    border-top: 1px solid var(--edge);
 }
 
-#news .news-item__date {
-    padding-top: 0.15em;
-    font-family: var(--font-code);
-    font-size: calc(12px * var(--font-scale));
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-/* body text, same as the Programme item details (.ws-prog__detail) */
-#news .news-item__text {
-    margin: 0;
-    font-family: var(--font-secondary);
-    font-weight: 400;
-    font-size: calc(13px * var(--font-scale));
-    line-height: 1.4;
-    opacity: 0.8;
-}
-
-#news .news-item__text a {
+.news__item a {
     color: inherit;
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: pointer;
-}
-
-/* Keep in sync with MOBILE_BREAKPOINT in utils/grid.js */
-@media (max-width: 640px) {
-    #news {
-        left: calc(var(--grid-size) + var(--grid-offset-x));
-    }
-
-    #credits {
-        right: calc(var(--grid-size) + var(--grid-offset-x));
-    }
-
-    #news,
-    #credits {
-        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
-        max-width: calc(var(--grid-size) * 6);
-    }
 }

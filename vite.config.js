@@ -3,10 +3,6 @@ import react from "@vitejs/plugin-react";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Deep links served as real pages on GitHub Pages (static hosting, no
-// SPA rewrites): each route gets a copy of index.html in its own folder,
-// so e.g. /vord_website/thinking_with_images/ loads the app with a 200.
-// The app reads the path on startup and opens the matching slide.
 const DEEP_LINKS = ["thinking_with_images"];
 
 function deepLinkPages() {
@@ -30,7 +26,6 @@ function deepLinkPages() {
     };
 }
 
-// https://vite.dev/config/
 export default defineConfig(({ command }) => ({
     plugins: [react(), deepLinkPages()],
     publicDir: "public",

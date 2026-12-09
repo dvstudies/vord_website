@@ -1,13 +1,21 @@
-export function fmtShort(dateStr) {
-    if (!dateStr) return "";
-    const [y, m, d] = dateStr.split("-");
-    return `${d}/${m}/${y.slice(2)}`;
-}
-
 export function fmtLong(dateStr) {
     if (!dateStr) return "";
     const [y, m, d] = dateStr.split("-");
     return `${d}.${m}.${y}`;
+}
+
+export function parseDate(iso = "") {
+    const [y, m, d] = iso.split("-").map(Number);
+    if (!y) return null;
+    const date = new Date(Date.UTC(y, m - 1, d));
+    const part = (options) =>
+        date.toLocaleDateString("en-US", { timeZone: "UTC", ...options });
+    return {
+        day: String(d),
+        month: part({ month: "short" }),
+        year: String(y),
+        weekday: part({ weekday: "short" }),
+    };
 }
 
 function bracketDelta(str) {
@@ -27,8 +35,7 @@ export function parseFrontmatter(raw) {
     const lines = match[1].split(/\r?\n/);
     let i = 0;
     while (i < lines.length) {
-        const line = lines[i];
-        const keyMatch = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+        const keyMatch = lines[i].match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
         if (!keyMatch) {
             i++;
             continue;
@@ -40,10 +47,6 @@ export function parseFrontmatter(raw) {
         let started = /[[{]/.test(value);
         let j = i + 1;
 
-        // A value that opens a [ ] or { } block — whether it opens on this
-        // line or the next — keeps consuming lines until the block closes.
-        // This lets fields like `participants` span multiple lines in the
-        // frontmatter instead of being forced onto one line.
         while (
             j < lines.length &&
             (depth > 0 || (!started && /^\s*[[{]/.test(lines[j])))
@@ -61,11 +64,29 @@ export function parseFrontmatter(raw) {
     return { meta, body: match[2] };
 }
 
-// Frontmatter arrays/objects are hand-edited JSON-ish values; tolerate
-// trailing commas (invalid per strict JSON, but easy to leave behind when
-// reformatting a multi-line block by hand or via an editor/formatter).
 export function parseJSONLoose(str) {
     return JSON.parse(str.replace(/,(\s*[\]}])/g, "$1"));
+}
+
+export function paragraphs(text = "") {
+    return text
+        .replace(/\r\n?/g, "\n")
+        .split(/\n\s*\n+/)
+        .map((block) => block.trim().replace(/\n/g, " "))
+        .filter(Boolean);
+}
+
+export function splitSections(body = "") {
+    const sections = {};
+    body.replace(/\r\n?/g, "\n")
+        .split(/^## /m)
+        .slice(1)
+        .forEach((chunk) => {
+            const nl = chunk.indexOf("\n");
+            const key = chunk.slice(0, nl).trim().toLowerCase();
+            sections[key] = chunk.slice(nl + 1).trim();
+        });
+    return sections;
 }
 
 export function parseMarkdown(md) {
@@ -82,7 +103,7 @@ export function parseMarkdown(md) {
             if (block.startsWith("# "))
                 return `<h1>${inline(block.slice(2))}</h1>`;
             if (/^-{3,}$/.test(block)) return "<hr />";
-            return `<p>${inline(block.replace(/\r?\n/g, " "))}</p>`;
+            return `<p>${inline(block.replace(/\n/g, " "))}</p>`;
         })
         .join("\n");
 }
@@ -92,7 +113,6 @@ export function inline(text) {
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        // [text](https://…) → external link (http/https/mailto only)
         .replace(
             /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g,
             '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',

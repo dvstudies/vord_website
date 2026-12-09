@@ -1,12 +1,8 @@
-// Loading-state canvas rendering: while the artwork/image pipeline is
-// still in flight, a handful of grid cells randomly "breathe" a subtle
-// highlight, and cells near the pointer brighten further. Conveys
-// activity without a literal progress bar.
 import { drawGridLines } from "../../utils/grid.js";
 import { clamp01, lerp, easeOutCubic, now } from "./mathUtils.js";
 
 const BACKGROUND = "#f5f5f5";
-const HIGHLIGHT_RGB = [214, 214, 214]; // subtle gray the cells fade towards
+const HIGHLIGHT_RGB = [214, 214, 214];
 const INTERACTION_RADIUS = 260;
 const POINTER_PEAK = 0.85;
 
@@ -15,7 +11,6 @@ export function createLoadingScene(cellCount) {
     const slots = [];
 
     for (let i = 0; i < slotCount; i += 1) {
-        // Stagger initial phases so slots don't all pulse in sync.
         slots.push(freshSlot(cellCount, now() - Math.random() * 1500));
     }
 
@@ -64,8 +59,6 @@ export function drawLoadingScene(ctx, state) {
     drawGridLines(ctx, state);
 }
 
-// Each "slot" owns one random cell at a time, through a fade-in / hold /
-// fade-out cycle, then jumps to a new random cell and repeats.
 function freshSlot(cellCount, startTime) {
     return {
         cellIndex: Math.floor(Math.random() * cellCount),

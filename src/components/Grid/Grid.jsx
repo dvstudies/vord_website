@@ -11,13 +11,38 @@ import {
     loadImage,
     buildLoadedLayers,
     buildIdleCanvas,
+    buildSharpCanvas,
     drawLoadedScene,
     pickLayerGroup,
 } from "./loadedScene.js";
-import { now, easeOutCubic } from "./mathUtils.js";
+import { now, easeOutCubic, clamp01 } from "./mathUtils.js";
 
 const MIN_LOADING_MS = 2000;
 const TRANSITION_MS = 900;
+
+const AMBIENT_QUERY = "(hover: none) and (pointer: coarse)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+const AMBIENT_FADE_IN_MS = 1400;
+
+function matches(query) {
+    return typeof window !== "undefined" && !!window.matchMedia
+        ? window.matchMedia(query).matches
+        : false;
+}
+
+function bakeLayers(image, artwork, state) {
+    const layers = buildLoadedLayers(
+        image,
+        artwork,
+        state.width,
+        state.height,
+    );
+    layers.idle = buildIdleCanvas(layers, state);
+
+    layers.sharp = state.ambient ? buildSharpCanvas(layers, state) : null;
+    return layers;
+}
 
 export default function Grid({
     artwork,
@@ -35,18 +60,17 @@ export default function Grid({
         cells: [],
         pointer: null,
         frame: null,
-        phase: "loading", // "loading" | "transitioning" | "loaded"
+        phase: "loading",
         loadingScene: null,
         loadedLayers: null,
         transitionStart: 0,
+        ambient: matches(AMBIENT_QUERY),
+        reducedMotion: matches(REDUCED_MOTION_QUERY),
+        ambientStart: 0,
+        ambientTime: 0,
+        ambientAmp: 0,
     });
 
-    // Kept in sync with the `enabled` prop so the pointer handlers (set up
-    // once below, independent of prop changes) can cheaply check current
-    // enabled-ness without re-subscribing. When the canvas flips back on
-    // (e.g. scrolling back up out of the Mission section) we also force one
-    // redraw so it immediately reflects wherever the cursor actually is,
-    // rather than showing a stale frame from before it was disabled.
     useEffect(() => {
         enabledRef.current = enabled;
         if (enabled) requestStaticDrawRef.current();
@@ -81,18 +105,44 @@ export default function Grid({
 
                 if (progress >= 1) {
                     state.phase = "loaded";
+                    state.ambientStart = now();
                     onLoaded?.();
                 }
                 return;
             }
 
+            if (state.ambient) updateAmbientClock();
             drawLoadedScene(ctx, state);
+        }
+
+        function updateAmbientClock() {
+            if (state.reducedMotion) {
+                state.ambientTime = 0;
+                state.ambientAmp = 1;
+                return;
+            }
+            const elapsed = now() - state.ambientStart;
+            state.ambientTime = elapsed / 1000;
+            state.ambientAmp = easeOutCubic(
+                clamp01(elapsed / AMBIENT_FADE_IN_MS),
+            );
+        }
+
+        function shouldKeepAnimating() {
+            if (state.phase !== "loaded") return true;
+            return (
+                state.ambient &&
+                !state.reducedMotion &&
+                enabledRef.current &&
+                !!state.loadedLayers?.sharp
+            );
         }
 
         function loop() {
             render();
-            state.frame =
-                state.phase === "loaded" ? null : requestAnimationFrame(loop);
+            state.frame = shouldKeepAnimating()
+                ? requestAnimationFrame(loop)
+                : null;
         }
 
         function startLoop() {
@@ -101,6 +151,10 @@ export default function Grid({
 
         function requestStaticDraw() {
             if (state.phase !== "loaded" || state.frame) return;
+            if (shouldKeepAnimating()) {
+                startLoop();
+                return;
+            }
             state.frame = requestAnimationFrame(() => {
                 state.frame = null;
                 render();
@@ -117,16 +171,7 @@ export default function Grid({
             const image = await loadImage(artwork.imageUrl);
             if (cancelled) return;
 
-            state.loadedLayers = buildLoadedLayers(
-                image,
-                artwork,
-                state.width,
-                state.height,
-            );
-            state.loadedLayers.idle = buildIdleCanvas(
-                state.loadedLayers,
-                state,
-            );
+            state.loadedLayers = bakeLayers(image, artwork, state);
 
             const remaining = Math.max(
                 0,
@@ -155,38 +200,21 @@ export default function Grid({
                     () => null,
                 );
                 if (cancelled || !image) return;
-                state.loadedLayers = buildLoadedLayers(
-                    image,
-                    artwork,
-                    state.width,
-                    state.height,
-                );
-                state.loadedLayers.idle = buildIdleCanvas(
-                    state.loadedLayers,
-                    state,
-                );
+                state.loadedLayers = bakeLayers(image, artwork, state);
                 render();
+                requestStaticDraw();
             }, 120);
         }
 
-        // Tracked at window/document level rather than on the canvas itself
-        // — the canvas sits under floating UI (the News/Credits overlays,
-        // and later the Mission content) that needs its own click/hover
-        // handling, and a listener on the canvas element stops receiving
-        // events the moment the pointer is over whatever's on top of it.
-        // Reading clientX/clientY globally keeps the cursor coordinate
-        // flowing no matter what's being hovered or clicked, so the canvas
-        // interaction never appears to "freeze" under those elements.
-        // `enabledRef` gates the actual redraw so this stays free once the
-        // canvas has been scroll-disabled (see the enabled sync effect
-        // above) instead of doing pointless work while it's not visible.
         function onPointerMove(event) {
+            if (state.ambient) return;
             state.pointer = { x: event.clientX, y: event.clientY };
             if (!enabledRef.current) return;
             requestStaticDraw();
         }
 
         function onPointerLeave() {
+            if (state.ambient) return;
             state.pointer = null;
             if (!enabledRef.current) return;
             requestStaticDraw();
@@ -194,7 +222,24 @@ export default function Grid({
 
         requestStaticDrawRef.current = requestStaticDraw;
 
-        load().catch((error) => {
+        const ambientMql = window.matchMedia?.(AMBIENT_QUERY);
+        const motionMql = window.matchMedia?.(REDUCED_MOTION_QUERY);
+
+        function onCapabilitiesChange() {
+            const wasAmbient = state.ambient;
+            state.ambient = !!ambientMql?.matches;
+            state.reducedMotion = !!motionMql?.matches;
+            state.pointer = null;
+            if (state.ambient && !wasAmbient) state.ambientStart = now();
+
+            if (state.ambient !== wasAmbient) onResize();
+            requestStaticDraw();
+        }
+
+        ambientMql?.addEventListener?.("change", onCapabilitiesChange);
+        motionMql?.addEventListener?.("change", onCapabilitiesChange);
+
+        load().catch(() => {
             if (cancelled) return;
             state.phase = "loaded";
             onLoaded?.();
@@ -202,10 +247,7 @@ export default function Grid({
 
         window.addEventListener("resize", onResize);
         window.addEventListener("pointermove", onPointerMove);
-        // pointerleave doesn't bubble, but attached directly to `document`
-        // it fires when the pointer leaves the browser viewport entirely —
-        // exactly the "cursor left the page" case the canvas should treat
-        // as no pointer at all.
+
         document.addEventListener("pointerleave", onPointerLeave);
 
         return () => {
@@ -214,6 +256,8 @@ export default function Grid({
             window.removeEventListener("resize", onResize);
             window.removeEventListener("pointermove", onPointerMove);
             document.removeEventListener("pointerleave", onPointerLeave);
+            ambientMql?.removeEventListener?.("change", onCapabilitiesChange);
+            motionMql?.removeEventListener?.("change", onCapabilitiesChange);
             if (state.frame) {
                 cancelAnimationFrame(state.frame);
                 state.frame = null;
@@ -240,8 +284,7 @@ export default function Grid({
 
 function resizeCanvas(canvas, ctx, state) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // const width = window.innerWidth;
-    // const height = window.innerHeight;
+
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.clientHeight;
 

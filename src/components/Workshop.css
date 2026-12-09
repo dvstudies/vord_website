@@ -1,24 +1,6 @@
-/* ── Thinking with Images — masonry board ─────────────────────────────
-   Masonry in the spirit of the event flyer: every block is a box of
-   whole grid cells, edges sitting on the slide's grid lines, with bare
-   cells left empty between them. Placement lives in Workshop.jsx (SLOT).
-
-   Board = 21 columns × 13 rows of --grid-size, starting at grid column 2
-   (same left edge as every other slide's .header) and grid row 1, so it
-   needs 23 columns. Since rows are fixed (15), "fits" is purely an
-   aspect-ratio question: 23 / 15. Narrower viewports (4:3, portrait,
-   phones) get the stacked fallback at the bottom of this file.
-
-   Type is sized from the grid (calc(var(--grid-size) * k) for display,
-   px * --font-scale for body) so each tile keeps the same proportions at
-   any viewport height. */
-
 .ws {
     --ws-cols: 21;
     --ws-rows: 13;
-    --ws-line: rgba(0, 0, 0, 0.22);
-    width: 100%;
-    height: 100%;
 }
 
 .ws-board {
@@ -26,90 +8,44 @@
     grid-template-columns: repeat(var(--ws-cols), var(--grid-size));
     grid-template-rows: repeat(var(--ws-rows), var(--grid-size));
     margin-top: var(--grid-size);
-    margin-left: calc(var(--grid-offset-x) + var(--grid-size) * 2);
+    margin-left: var(--edge-x);
 }
 
-/* ── Tile ─────────────────────────── */
-
-/* Wraps .ws-date + .ws-time (see Workshop.jsx) only so the mobile
-   fallback below can lay them out as a pair — display: contents
-   removes the wrapper itself from the desktop CSS grid entirely, so
-   both tiles stay direct grid items there, placed exactly as before
-   by their own inline grid-column/grid-row styles. */
 .ws-date-time {
     display: contents;
 }
 
 .ws-tile {
+    --reveal-delay: calc(var(--i, 0) * 35ms);
+
     position: relative;
     min-width: 0;
     min-height: 0;
     padding: var(--in-padding);
-    background: var(--smoke-white);
-    color: var(--ink);
-    /* -1px overlaps neighbouring borders so shared edges stay hairline */
-    outline: 1px solid var(--ws-line);
+    background-color: var(--bg);
+    color: var(--fg);
+    outline: 1px solid var(--edge);
     outline-offset: -0.5px;
     overflow: hidden auto;
     scrollbar-width: none;
-
-    /* staggered reveal, driven by .ws.is-open */
-    clip-path: inset(0 0 100% 0);
-    transition:
-        clip-path 0.55s var(--ease-slide),
-        background-color 0.2s,
-        color 0.2s;
-    transition-delay: calc(var(--i, 0) * 35ms), 0s, 0s;
 }
 
 .ws-tile::-webkit-scrollbar {
     display: none;
 }
 
-.ws.is-open .ws-tile {
-    clip-path: inset(0 0 0 0);
-}
-
 .ws-tile p {
     margin: 0;
 }
 
-.ws-ink {
-    background: var(--ink);
-    color: var(--smoke-white);
-    /* same hairline the dark slides use, so neighbouring ink tiles
-       (coffee / register) still read as separate boxes */
-    outline-color: rgba(255, 255, 255, 0.28);
-}
-
-.ws-mono {
-    font-family: var(--font-code);
-    font-size: calc(14px * var(--font-scale));
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-}
-
-/* ── Title ─────────────────────────── */
-
 .ws-title {
-    display: flex;
-    align-items: center;
-    overflow: hidden;
+    width: auto;
+    height: auto;
+    margin: 0;
     padding-block: 0;
+    border: 0;
+    overflow: hidden;
 }
-
-/* line-height > 1 so the line box holds Gambarino's descenders (g)
-   — .sliding-x clips its child to that box. 1.5 × 1.25 < the 2-cell
-   tile, so nothing is cut vertically. */
-.ws-title h1 {
-    font-size: calc(var(--grid-size) * 1.5);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-}
-
-/* ── Date / time / place / note ─────────────────────────── */
 
 .ws-date {
     display: flex;
@@ -138,7 +74,7 @@
 }
 
 .ws-time > span + span {
-    border-left: 1px solid var(--ws-line);
+    border-left: 1px solid var(--edge);
 }
 
 .ws-place {
@@ -146,8 +82,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    text-align: center;
     gap: calc(var(--in-padding) * 0.5);
+    text-align: center;
 }
 
 .ws-place p:first-child {
@@ -160,11 +96,9 @@
     align-items: center;
 }
 
-.ws-note .ws-mono {
-    font-size: calc(12px * var(--font-scale));
+.ws-note .t-mono {
+    font-size: var(--fs-mono-small);
 }
-
-/* ── Question + description ─────────────────────────── */
 
 .ws-question {
     display: flex;
@@ -179,12 +113,9 @@
 }
 
 .ws-desc p {
-    font-size: calc(15px * var(--font-scale));
     line-height: 1.55;
     hyphens: auto;
 }
-
-/* ── Programme ─────────────────────────── */
 
 .ws-prog-label {
     display: flex;
@@ -196,55 +127,22 @@
     line-height: 1;
 }
 
-.ws-prog {
-    display: grid;
-    grid-template-columns: calc(var(--grid-size) * 1.25) 1fr;
-    column-gap: calc(var(--in-padding) * 0.5);
-    align-content: start;
-}
-
 .ws-prog--short {
     align-content: center;
 }
 
-.ws-prog__time {
-    padding-top: 0.15em;
-    font-size: calc(12px * var(--font-scale));
+.ws-prog .agenda__time {
     white-space: pre-line;
 }
 
 .ws-prog__title {
-    font-family: "Switzer", var(--font-secondary);
     font-weight: 500;
-    font-size: calc(15px * var(--font-scale));
     line-height: 1.3;
 }
 
-.ws-prog__detail {
-    font-size: calc(13px * var(--font-scale));
-    line-height: 1.4;
-    margin-top: calc(var(--in-padding) * 0.4) !important;
-    opacity: 0.8;
+.ws-prog .agenda__text {
+    margin-top: calc(var(--in-padding) * 0.4);
 }
-
-/* Hover inversion on programme tiles — disabled: there's no click or
-   extra content behind a tile, so it suggested an interaction that
-   doesn't exist. Register keeps its sliding arrow instead.
-@media (hover: hover) {
-    .ws-prog:not(.ws-ink):hover {
-        background: var(--ink);
-        color: var(--smoke-white);
-    }
-    .ws-prog.ws-ink:hover {
-        background: var(--smoke-white);
-        color: var(--ink);
-    }
-}
-*/
-
-/* ── Register ─────────────────────────── */
-/* One-row ink strip with the site's looping text (LoopXButton, same as
-   News / Participants), linking to the registration form. */
 
 .ws-register {
     display: flex;
@@ -252,7 +150,6 @@
     padding: 0;
     overflow: hidden;
     text-decoration: none;
-    color: var(--smoke-white);
 }
 
 .ws-register__loop {
@@ -268,160 +165,4 @@
 .ws-register:hover .loop-x-track,
 .ws-register:focus-visible .loop-x-track {
     animation-play-state: paused;
-}
-
-/* ── Fallback: viewport too narrow for the 22-column board ────────────
-   4:3 and 16:10-ish-narrower screens, portrait tablets, phones. Tiles stack in one scrollable
-   column instead, still drawn as bordered boxes on the grid. */
-@media (max-aspect-ratio: 23/15) {
-    .ws-board {
-        display: flex;
-        flex-direction: column;
-        width: calc(100vw - var(--grid-offset-x) * 2 - var(--grid-size) * 2);
-        max-width: calc(var(--grid-size) * 12);
-        height: calc(100dvh - var(--grid-size) * 2);
-        margin-left: calc(var(--grid-offset-x) + var(--grid-size));
-        overflow-y: auto;
-        scrollbar-width: none;
-    }
-
-    .ws-board::-webkit-scrollbar {
-        display: none;
-    }
-
-    .ws-tile {
-        flex: none;
-        min-height: var(--grid-size);
-        overflow: visible;
-    }
-
-    .ws-title h1 {
-        font-size: calc(var(--grid-size) * 0.9);
-        white-space: normal;
-    }
-
-    .ws-title .sliding-x > * {
-        white-space: normal;
-    }
-
-    .ws-date {
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: var(--in-padding);
-    }
-
-    .ws-question {
-        min-height: calc(var(--grid-size) * 3);
-    }
-
-    .ws-register {
-        overflow: hidden;
-    }
-
-    .ws-prog {
-        grid-template-columns: calc(var(--grid-size) * 2) 1fr;
-    }
-}
-
-/* Mobile only (narrower than the aspect-ratio fallback also covers
-   narrow desktop/tablet, which keeps its normal all-scrolls-together
-   behaviour): keep the title and Register always on screen no matter
-   where in the Programme list is scrolled, by sticking them to the
-   top/bottom of .ws-board's own scroll instead of letting them travel
-   with everything else. position: sticky (not fixed) so both tiles
-   keep their normal place — and size — in the stacked flex column,
-   and only pin once scrolling would carry them past it. z-index lifts
-   them above the programme tiles passing underneath; each tile's own
-   opaque background (set above) keeps that content from showing
-   through. Keep in sync with MOBILE_BREAKPOINT in utils/grid.js. */
-@media (max-aspect-ratio: 23/15) and (max-width: 640px) {
-    .ws-title {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-    }
-
-    .ws-register {
-        position: sticky;
-        bottom: 0;
-        z-index: 2;
-    }
-
-    /* Title: a proper 2-cell header, centered, same convention as
-       every other slide's .header:not(.sub) in global.css — min-height
-       rather than a hard cap, so a title that still needs a touch more
-       room after wrapping isn't clipped. */
-    .ws-title {
-        min-height: calc(var(--grid-size) * 2);
-        justify-content: center;
-    }
-
-    /* The broader fallback above sets white-space: normal (for titles
-       long enough to need wrapping) and font-size 0.9 — together they
-       made "Thinking with Images" wrap to two lines that, at that
-       size, no longer fit the 2-cell min-height. A slightly smaller
-       single-line title fits the 2 cells exactly instead, matching
-       how the desktop board sizes this same title (nowrap, box fit to
-       the text) rather than the wrap-and-grow pattern other slides'
-       (longer, more variable) body headers use. */
-    .ws-title h1 {
-        font-size: calc(var(--grid-size) * 0.75);
-        white-space: nowrap;
-        text-align: center;
-    }
-
-    /* Date + time: a two-column row — date on the left (2 cells
-       tall), start/end time stacked on the right (1 cell each, so the
-       pair matches date's height). .ws-date-time is display: contents
-       everywhere else, so this is the only place it actually acts as
-       a flex row. */
-    .ws-date-time {
-        display: flex;
-        flex-direction: row;
-        align-items: stretch;
-    }
-
-    .ws-date {
-        flex: 3 1 0;
-        /* back to the base column arrangement (weekday / big day /
-           month+year stacked) — the mobile-wide row arrangement from
-           the full-width version doesn't fit this narrower column */
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: calc(var(--grid-size) * 2);
-    }
-
-    .ws-date__day {
-        font-size: calc(var(--grid-size) * 0.65);
-    }
-
-    .ws-time {
-        flex: 2 1 0;
-        display: flex;
-        flex-direction: column;
-        min-height: calc(var(--grid-size) * 2);
-    }
-
-    .ws-time > span {
-        flex: 1 1 50%;
-    }
-
-    /* Start/end are now stacked, not side by side — a top hairline
-       between them instead of the desktop's left one. */
-    .ws-time > span + span {
-        border-left: none;
-        border-top: 1px solid var(--ws-line);
-    }
-
-    .ws-note {
-        justify-content: center;
-        text-align: center;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ws-tile {
-        clip-path: none;
-        transition: none;
-    }
 }

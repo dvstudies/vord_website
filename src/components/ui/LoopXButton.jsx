@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
-// used for news and participants button-cell
 const SPEED_PX_PER_SEC = 70;
 const MAX_REPEATS = 60;
 

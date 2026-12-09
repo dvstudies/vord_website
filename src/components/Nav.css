@@ -2,115 +2,101 @@
     position: fixed;
     top: 0;
     right: 0;
-    padding-right: var(--grid-offset-x);
     z-index: 100;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    /* mix-blend-mode: difference; */
+    padding-right: var(--grid-offset-x);
 }
 
-/* ---- Top row: home + hamburger ---- */
 .nav-bar {
     display: flex;
 }
 
-.nav-home__icon {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: var(--smoke-white);
-    stroke-width: 2;
-    stroke-linecap: square;
-    transition: opacity 0.15s;
-}
-
-.nav-home:hover .nav-home__icon {
-    opacity: 0.55;
-}
-
-/* ---- Event (Thinking with Images) icon ---- */
-.nav-event__icon {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: var(--smoke-white);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: opacity 0.15s;
-}
-
-/* Balloon is filled with the cell colour so it hides the frame behind it */
-.nav-event__balloon {
-    fill: var(--ink);
-}
-
-.nav-event__dot {
-    fill: var(--smoke-white);
-    stroke: none;
-}
-
-.nav-event:hover .nav-event__icon {
-    opacity: 0.55;
-}
-
-/* ---- Hamburger toggle: one grid cell ---- */
 .nav-toggle {
     appearance: none;
-    border: 1px solid var(--ink-pale);
-    /* background: var(--smoke-white); */
-    background: var(--ink);
-    width: var(--grid-size);
-    height: var(--grid-size);
-    padding: 0;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    width: var(--grid-size);
+    height: var(--grid-size);
+    padding: 0;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    cursor: pointer;
+}
+
+.nav-home__icon,
+.nav-event__icon {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    transition: opacity 0.15s;
+}
+
+.nav-home__icon {
+    width: 22px;
+    height: 22px;
+    stroke-linecap: square;
+}
+
+.nav-event__icon {
+    width: 24px;
+    height: 24px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nav-event__balloon {
+    fill: var(--bg);
+}
+
+.nav-event__dot {
+    fill: var(--fg);
+    stroke: none;
 }
 
 .nav-toggle__bar {
     display: block;
     width: 22px;
     height: 2px;
-    /* background: var(--ink); */
-    background: var(--smoke-white);
+    background: var(--fg);
     transition:
         transform 0.2s,
         opacity 0.2s;
 }
 
-/* Morph into an X when open */
 .main-nav--open .nav-toggle__bar:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
 }
+
 .main-nav--open .nav-toggle__bar:nth-child(2) {
     opacity: 0;
 }
+
 .main-nav--open .nav-toggle__bar:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
 }
 
+.nav-home:hover .nav-home__icon,
+.nav-event:hover .nav-event__icon,
 .nav-toggle:hover .nav-toggle__bar {
-    opacity: 0.55;
+    opacity: var(--hover-dim);
 }
+
 .main-nav--open .nav-toggle:hover .nav-toggle__bar:nth-child(2) {
     opacity: 0;
 }
 
-/* ---- Dropdown ---- */
 .nav-menu {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    /* background: var(--smoke-white); */
-    background: var(--ink);
-    min-width: calc(var(--grid-size) * 3);
     display: flex;
     flex-direction: column;
+    min-width: calc(var(--grid-size) * 3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
     animation: nav-drop 0.18s ease-out;
 }
 
@@ -131,31 +117,24 @@
 
 .nav-btn {
     appearance: none;
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    /* color: var(--ink); */
-    color: var(--smoke-white);
-    font-family: var(--font-secondary);
-    text-transform: uppercase;
-    font-size: calc(15px * var(--font-scale));
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    cursor: pointer;
     position: relative;
-    transition: opacity 0.15s;
-    white-space: nowrap;
     width: 100%;
     height: var(--grid-size);
     padding: 0 20px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--edge);
+    font-family: var(--font-secondary);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     text-align: right;
-}
-
-.nav-btn--active {
-    background: var(--smoke-white);
-    color: var(--ink);
-    border-color: rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.15s;
 }
 
 .nav-btn:hover:not(.nav-btn--active) {
-    opacity: 0.55;
+    opacity: var(--hover-dim);
 }

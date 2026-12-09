@@ -2,6 +2,7 @@
     --slide-y-duration: 0.6s;
     --slide-x-duration: 0.75s;
     --slide-x-delay: 0.15s;
+    --reveal-duration: 0.55s;
     --ease-slide: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
@@ -16,11 +17,6 @@
     animation: loop-x-scroll var(--loop-x-duration, 0s) linear infinite;
     will-change: transform;
 }
-
-/* .loop-x:hover .loop-x-track,
-.loop-x:focus-within .loop-x-track {
-    animation-play-state: paused;
-} */
 
 .loop-x-unit {
     flex: none;
@@ -51,9 +47,9 @@
 .sliding-y {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--slide-y-duration) var(--ease-slide);
     z-index: 0;
     overflow: hidden;
+    transition: grid-template-rows var(--slide-y-duration) var(--ease-slide);
 }
 
 .sliding-y.is-open {
@@ -63,7 +59,7 @@
 .sliding-y.sliding-y > * {
     overflow: hidden;
     min-height: 0;
-    transform: translateY(-14px);
+    transform: translateY(var(--slide-y-from, -14px));
     transition: transform var(--slide-y-duration) var(--ease-slide);
 }
 
@@ -79,19 +75,27 @@
     display: grid;
     grid-template-columns: 0fr;
     transition: grid-template-columns var(--slide-x-duration) var(--ease-slide);
-    /* border-right: 1px solid rgba(0, 0, 0, 0.15); */
 }
 
 .sliding-x.is-visible {
     grid-template-columns: 1fr;
     transition-delay: var(--slide-x-delay);
-    /* border-right: none; */
 }
 
 .sliding-x > * {
     overflow: hidden;
     min-width: 0;
     white-space: nowrap;
+}
+
+.reveal {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--reveal-duration) var(--ease-slide);
+    transition-delay: var(--reveal-delay, 0s);
+}
+
+.is-revealed .reveal {
+    clip-path: inset(0 0 0 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,7 +105,8 @@
 
     .sliding-y,
     .sliding-y > *,
-    .sliding-x {
+    .sliding-x,
+    .reveal {
         transition: none;
     }
 
@@ -109,51 +114,16 @@
         grid-template-rows: 1fr;
     }
 
-    .sliding-y > * {
-        transform: none;
-    }
-
-    /* no transitionend will fire with transitions off, so
-       .is-settled would never arrive — allow scrolling unconditionally */
     .sliding-y.sliding-y > * {
+        transform: none;
         overflow-y: auto;
     }
 
     .sliding-x {
         grid-template-columns: 1fr;
     }
-}
 
-/* Mobile: the title wipe-reveal and the body-text-box slide-reveal
-   are glitchy at this breakpoint (Iacopo: "bugged") — same treatment
-   as prefers-reduced-motion above (show the final, fully-open state
-   immediately, no transition), but scoped to just titles
-   (.header:not(.sub) .sliding-x — see TitleBox.jsx) and the SlidingY
-   wrapping a slide's body text (.content-sliding-y — see Blog.jsx /
-   Mission.jsx / About.jsx), not every .sliding-x/.sliding-y on the
-   site: the Participants/Credits/News toggle dropdowns are a
-   different, click-driven kind of animation and keep working as
-   before. The doubled .content-sliding-y class matches this file's
-   own specificity trick (e.g. .sliding-y.sliding-y above) so this
-   wins regardless of where it sits in the cascade. Keep in sync with
-   MOBILE_BREAKPOINT in utils/grid.js. */
-@media (max-width: 640px) {
-    .header:not(.sub) .sliding-x,
-    .content-sliding-y.content-sliding-y,
-    .content-sliding-y.content-sliding-y > * {
-        transition: none;
-    }
-
-    .header:not(.sub) .sliding-x {
-        grid-template-columns: 1fr;
-    }
-
-    .content-sliding-y.content-sliding-y {
-        grid-template-rows: 1fr;
-    }
-
-    .content-sliding-y.content-sliding-y > * {
-        transform: none;
-        overflow-y: auto;
+    .reveal {
+        clip-path: none;
     }
 }

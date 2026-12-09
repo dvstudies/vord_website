@@ -1,13 +1,28 @@
-#colophon {
+.colophon {
     position: fixed;
-    text-align: center;
     bottom: 0;
     left: 0;
     width: 100%;
-    min-width: 100%;
-    display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
+    text-align: center;
     color: var(--smoke-white-pale);
+}
+
+.colophon__logo {
+    position: absolute;
+    right: 0;
+    width: var(--grid-size);
+    margin-right: var(--grid-offset-x);
+    justify-content: center;
+    align-items: center;
+    border-right: none;
+}
+
+.colophon__logo img {
+    height: 100%;
+    max-height: inherit;
+    padding: var(--in-padding);
+    opacity: var(--hover-dim);
 }

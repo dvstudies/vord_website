@@ -1,12 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function SlidingY({ open, className = "", children, ...rest }) {
     const ref = useRef(null);
     const [settled, setSettled] = useState(false);
+    const [prevOpen, setPrevOpen] = useState(open);
 
-    useLayoutEffect(() => {
-        if (!open) setSettled(false);
-    }, [open]);
+    if (open !== prevOpen) {
+        setPrevOpen(open);
+        setSettled(false);
+    }
 
     useEffect(() => {
         const node = ref.current;

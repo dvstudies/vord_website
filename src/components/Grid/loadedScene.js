@@ -1,17 +1,22 @@
-// Loaded-state canvas rendering: draws the fetched artwork as three
-// interleaved per-cell layers (source image, edge map, generated text),
-// sharpening whichever cell is near the pointer and blurring the rest.
 import { drawGridLines } from "../../utils/grid.js";
-import { getProximity, lerp, easeOutCubic } from "./mathUtils.js";
+import {
+    getProximity,
+    lerp,
+    easeOutCubic,
+    smoothstep,
+    valueNoise3,
+} from "./mathUtils.js";
 
 const BACKGROUND = "#f5f5f5";
 const IDLE_BLUR = 10;
 const MIN_OPACITY = 0.12;
 const INTERACTION_RADIUS = 300;
 
-// Deterministic-but-varied assignment of each cell to one of the three
-// layers (source / edges / text) — stable across a given (row, col) so a
-// cell doesn't jump layers between renders.
+const NOISE_SCALE = 0.22;
+const NOISE_SPEED = 0.18;
+const NOISE_ON_LOW = 0.58;
+const NOISE_ON_HIGH = 0.72;
+
 export function pickLayerGroup(row, col) {
     const value = Math.sin(row * 127.1 + col * 311.7) * 43758.5453;
     return Math.floor((value - Math.floor(value)) * 3);
@@ -35,13 +40,6 @@ export function buildLoadedLayers(image, artwork, width, height) {
     return { source, edges, text, idle: null };
 }
 
-// Bakes the fully-idle (no pointer nearby) rendering of every cell into an
-// offscreen canvas once per layout/resize/artwork change. A normal frame
-// can then blit this single image instead of re-running the (expensive)
-// per-cell blur filter for cells that are nowhere near the cursor and
-// therefore look identical frame to frame. Call this once right after
-// buildLoadedLayers (and again after any resize-triggered rebuild) and
-// stash the result as `loadedLayers.idle` — see Grid.jsx.
 export function buildIdleCanvas(layers, state) {
     const { width, height, cells } = state;
     const idle = document.createElement("canvas");
@@ -59,10 +57,62 @@ export function buildIdleCanvas(layers, state) {
     return idle;
 }
 
-// `fade` (0..1) lets a caller crossfade this scene in over whatever is
-// already on the canvas — e.g. Grid.jsx fading the loaded artwork in over
-// the loading scene instead of cutting to it instantly. Defaults to fully
-// opaque for normal (post-transition) rendering.
+export function buildSharpCanvas(layers, state) {
+    const { width, height, cells } = state;
+    const sharp = document.createElement("canvas");
+    sharp.width = width;
+    sharp.height = height;
+    const ctx = sharp.getContext("2d");
+
+    ctx.fillStyle = BACKGROUND;
+    ctx.fillRect(0, 0, width, height);
+
+    for (const cell of cells) {
+        paintCell(ctx, cell, pickLayer(cell, layers), {
+            blur: 0,
+            opacity: 1,
+            saturate: 1,
+            contrast: 1,
+        });
+    }
+
+    return sharp;
+}
+
+function drawAmbientCells(ctx, state) {
+    const { cells, loadedLayers } = state;
+    const sharp = loadedLayers.sharp;
+    const amp = state.ambientAmp ?? 1;
+    const z = (state.ambientTime ?? 0) * NOISE_SPEED;
+
+    if (!sharp || amp <= 0) return;
+
+    for (const cell of cells) {
+        const n = valueNoise3(
+            cell.col * NOISE_SCALE,
+            cell.row * NOISE_SCALE,
+            z,
+        );
+        const on = smoothstep(NOISE_ON_LOW, NOISE_ON_HIGH, n) * amp;
+        if (on <= 0.004) continue;
+
+        ctx.globalAlpha = on;
+        ctx.drawImage(
+            sharp,
+            cell.x,
+            cell.y,
+            cell.w,
+            cell.h,
+            cell.x,
+            cell.y,
+            cell.w,
+            cell.h,
+        );
+    }
+
+    ctx.globalAlpha = 1;
+}
+
 export function drawLoadedScene(ctx, state, fade = 1) {
     const { width, height, cells, loadedLayers, pointer } = state;
 
@@ -70,18 +120,12 @@ export function drawLoadedScene(ctx, state, fade = 1) {
     ctx.filter = "none";
 
     if (loadedLayers && fade >= 1 && loadedLayers.idle) {
-        // Steady state (no crossfade in progress): blit the pre-baked idle
-        // rendering — one cheap drawImage, no filter — then only re-run the
-        // blur filter for cells actually within range of the pointer. This
-        // is the hot path during normal interaction, and it's what keeps
-        // the blur/unblur responsive: previously every cell on screen paid
-        // for its own canvas blur filter on every single pointer move,
-        // which is the expensive operation, so a full grid redraw could
-        // easily miss a frame and visibly lag behind the cursor.
         ctx.globalAlpha = 1;
         ctx.drawImage(loadedLayers.idle, 0, 0);
 
-        if (pointer) {
+        if (state.ambient) {
+            drawAmbientCells(ctx, state);
+        } else if (pointer) {
             for (const cell of cells) {
                 if (getProximity(pointer, cell, INTERACTION_RADIUS) <= 0) {
                     continue;
@@ -90,10 +134,6 @@ export function drawLoadedScene(ctx, state, fade = 1) {
             }
         }
     } else {
-        // No idle bake yet, image failed to load, or a transition crossfade
-        // is in progress (fade < 1) — exact per-cell compositing, matching
-        // the previous behavior pixel for pixel. This path only runs for
-        // the ~900ms transition-in, never during steady-state interaction.
         ctx.globalAlpha = fade;
         ctx.fillStyle = BACKGROUND;
         ctx.fillRect(0, 0, width, height);
@@ -146,9 +186,6 @@ function paintCell(ctx, cell, layer, { blur, opacity, saturate, contrast }) {
     ctx.restore();
 }
 
-// Sharpened rendering for a cell near the pointer. Cells outside
-// INTERACTION_RADIUS never reach this function in the steady-state path —
-// they're already correct in the pre-baked idle layer.
 function drawCell(ctx, cell, layers, pointer, fade) {
     const proximity = pointer
         ? getProximity(pointer, cell, INTERACTION_RADIUS)
@@ -163,7 +200,6 @@ function drawCell(ctx, cell, layers, pointer, fade) {
     });
 }
 
-// Idle (no pointer influence) rendering, used only by buildIdleCanvas.
 function drawCellIdle(ctx, cell, layers) {
     paintCell(ctx, cell, pickLayer(cell, layers), {
         blur: IDLE_BLUR,
