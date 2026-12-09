@@ -22,7 +22,12 @@ const ENTER_THRESHOLD = 0.1;
 // A wheel event this long after the previous one starts a new gesture.
 const WHEEL_GAP_MS = 120;
 
-// Trackpad tuning (mouse wheels and touch keep native scrolling):
+// A forward trackpad swipe must travel this far before it pages to the next
+// slide (ignores light accidental touches).
+const PAGE_MIN_PX = 12;
+
+// Backward trackpad scrolling (forward swipes are paged one slide at a time;
+// mouse wheels and touch keep native scrolling):
 // fraction of the native distance each trackpad event scrolls...
 const WHEEL_SPEED = 0.6;
 // ...and how fast momentum fades once it starts (lower = shorter momentum).
@@ -208,8 +213,38 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         let decayRun = 0;
         let momentumT = null;
         let floorD = Infinity;
-        function startSwipe() {
+        // Whether the current gesture began over a scrolling text box. Decided
+        // once per gesture: slides moving under a still cursor must not hand
+        // a page scroll over to a box (or the reverse) halfway through.
+        let gestureInBox = false;
+        // Running target for mouse notches we scroll smoothly ourselves, so
+        // notches arriving mid-animation add up instead of restarting.
+        let mouseTargetY = null;
+        // Trackpad forward swipes are paged like a mouse wheel: one swipe
+        // plays one smooth move to the next slide, the rest of the swipe
+        // (and its momentum) is ignored. pageTarget = slide being moved to.
+        let pagedThisSwipe = false;
+        let swipeSum = 0;
+        let pageTarget = null;
+        function pageForward() {
+            const { top, scrollable } = getProgress();
+            if (scrollable <= 0) return;
+            const base = Math.max(Math.round(currentStep()), pageTarget ?? 0);
+            const i = Math.min(base + 1, segments);
+            if (i === pageTarget || i === Math.round(currentStep())) return;
+            pageTarget = i;
+            anchor = i;
+            scrollToY(
+                top + getScrollTop() + (i / segments) * scrollable,
+                "smooth",
+            );
+        }
+        function startSwipe(target) {
             newGesture();
+            mouseTargetY = null;
+            pagedThisSwipe = false;
+            swipeSum = 0;
+            gestureInBox = inScrollBox(target);
             lastD = 0;
             decayRun = 0;
             momentumT = null;
@@ -223,7 +258,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                 e.timeStamp - lastWheelT > WHEEL_GAP_MS ||
                 (d > floorD * 3 && d - floorD > 20)
             )
-                startSwipe();
+                startSwipe(e.target);
             lastWheelT = e.timeStamp;
             decayRun = d > 0 && d <= lastD ? decayRun + 1 : 0;
             lastD = d;
@@ -243,21 +278,42 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                 anchor < segments &&
                 currentStep() >= anchor + 1 - 0.001;
             if (momentumT !== null || atCap) floorD = Math.min(floorD, d);
+            // A gesture that began in a box scrolls only that box.
+            if (gestureInBox) return;
             // Swallow the leftover scroll once the next slide is in.
             if (atCap) {
                 e.preventDefault();
                 return;
             }
 
-            // Trackpad: scroll a scaled, momentum-faded distance ourselves.
-            if (mouse || Math.abs(e.deltaX) > d || inScrollBox(e.target))
+            if (Math.abs(e.deltaX) > d) return;
+            const overBox = inScrollBox(e.target);
+            // Mouse: native scrolling, unless a box has slid under the cursor
+            // mid-gesture; then keep scrolling the page (smoothly) ourselves.
+            if (mouse && !overBox) {
+                mouseTargetY = null;
                 return;
+            }
             e.preventDefault();
-            // Faded-out momentum moves nothing (no creep after the snap).
-            if (fade <= 0.05) return;
-            const dy = e.deltaY * WHEEL_SPEED * fade;
+            if (!mouse && e.deltaY > 0) {
+                swipeSum += e.deltaY;
+                if (
+                    !pagedThisSwipe &&
+                    !navigating.current &&
+                    swipeSum > PAGE_MIN_PX
+                ) {
+                    pagedThisSwipe = true;
+                    pageForward();
+                }
+                return;
+            }
+            // Trackpad: scroll a scaled, momentum-faded distance ourselves.
+            if (fade <= 0.05) return; // faded-out momentum moves nothing
+            const dy = mouse ? e.deltaY : e.deltaY * WHEEL_SPEED * fade;
             if (Math.abs(dy) < 0.5) return;
-            let y = getScrollTop() + dy;
+            let y =
+                (mouse ? (mouseTargetY ?? getScrollTop()) : getScrollTop()) +
+                dy;
             // Never step past the cap, even for one frame.
             if (dy > 0 && !navigating.current && anchor < segments) {
                 const { top, scrollable } = getProgress();
@@ -267,12 +323,14 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                     ((anchor + 1) / segments) * scrollable;
                 y = Math.min(y, capY);
             }
-            scrollToY(y, "instant");
+            if (mouse) mouseTargetY = y;
+            scrollToY(y, mouse ? "smooth" : "instant");
         }
 
         // Scroll has been idle: remember where we are, then snap.
         function onIdle() {
             navigating.current = false;
+            pageTarget = null;
             anchor = Math.round(currentStep());
             trySnap();
         }
