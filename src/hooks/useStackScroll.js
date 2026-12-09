@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    getScrollTop,
+    getScrollerTop,
+    getViewportHeight,
+    onScroll as listenScroll,
+    scrollToY,
+} from "../utils/scroller.js";
 
 const SNAP_IDLE_MS = 140;
 
@@ -8,6 +15,11 @@ const SNAP_SETTLE_MS = 500;
 
 const ENTER_THRESHOLD = 0.1;
 
+// A slide counts as "mostly covered" (pause its animations) past this point.
+// Must be below 1 - SNAP_EPSILON: snap leaves near-aligned positions alone, and
+// mobile URL-bar resizes shift progress, so exact 1 is often never reached.
+const PAUSE_THRESHOLD = 0.85;
+
 export function useStackScroll(slides, { onActiveChange } = {}) {
     const stageRef = useRef(null);
     const slideRefs = useRef([]);
@@ -16,6 +28,8 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
     const [enteredId, setEnteredId] = useState(null);
     const lastCoverIdx = useRef(0);
     const [coverIdx, setCoverIdx] = useState(0);
+    const lastPauseIdx = useRef(0);
+    const [pauseIdx, setPauseIdx] = useState(0);
 
     useEffect(() => {
         const stage = stageRef.current;
@@ -27,25 +41,27 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         let snapping = false;
 
         function getProgress() {
-            const vh = window.innerHeight;
+            const vh = getViewportHeight();
             const rect = stage.getBoundingClientRect();
+            const top = rect.top - getScrollerTop();
             const scrollable = rect.height - vh;
             const progress =
                 scrollable > 0
-                    ? Math.min(1, Math.max(0, -rect.top / scrollable))
+                    ? Math.min(1, Math.max(0, -top / scrollable))
                     : 0;
-            return { rect, scrollable, progress };
+            return { rect, top, scrollable, progress };
         }
 
         function update() {
             raf = 0;
-            const { rect, progress } = getProgress();
-            const vh = window.innerHeight;
+            const { top, progress } = getProgress();
+            const vh = getViewportHeight();
             const vw = window.innerWidth;
 
             let activeIdx = 0;
             let settledIdx = 0;
             let fullyCoveredIdx = 0;
+            let mostlyCoveredIdx = 0;
             slideRefs.current.forEach((el, i) => {
                 if (!el || i === 0) return;
                 const segProgress = Math.min(
@@ -55,6 +71,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                 if (segProgress > 0) activeIdx = i;
                 if (segProgress >= ENTER_THRESHOLD) settledIdx = i;
                 if (segProgress >= 1) fullyCoveredIdx = i;
+                if (segProgress >= PAUSE_THRESHOLD) mostlyCoveredIdx = i;
                 const offset = 1 - segProgress;
                 const axis = slides[i].axis;
                 el.style.transform =
@@ -63,7 +80,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
                         : `translate3d(0, ${offset * vh}px, 0)`;
             });
 
-            const engaged = rect.top <= vh * 0.45;
+            const engaged = top <= vh * 0.45;
             const navId = engaged ? (slides[activeIdx]?.id ?? null) : null;
             if (navId !== lastNavId.current) {
                 lastNavId.current = navId;
@@ -73,6 +90,11 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             if (fullyCoveredIdx !== lastCoverIdx.current) {
                 lastCoverIdx.current = fullyCoveredIdx;
                 setCoverIdx(fullyCoveredIdx);
+            }
+
+            if (mostlyCoveredIdx !== lastPauseIdx.current) {
+                lastPauseIdx.current = mostlyCoveredIdx;
+                setPauseIdx(mostlyCoveredIdx);
             }
 
             const nextEnteredId = engaged
@@ -86,18 +108,18 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
 
         function trySnap() {
             if (snapping) return;
-            const { rect, scrollable, progress } = getProgress();
+            const { top, scrollable, progress } = getProgress();
             if (scrollable <= 0 || progress <= 0 || progress >= 1) return;
 
             const step = progress * segments;
             const nearest = Math.round(step);
             if (Math.abs(step - nearest) < SNAP_EPSILON) return;
 
-            const docTop = rect.top + window.scrollY;
+            const docTop = top + getScrollTop();
             const targetY = docTop + (nearest / segments) * scrollable;
 
             snapping = true;
-            window.scrollTo({ top: targetY, behavior: "smooth" });
+            scrollToY(targetY, "smooth");
             setTimeout(() => {
                 snapping = false;
             }, SNAP_SETTLE_MS);
@@ -118,12 +140,12 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         }
 
         update();
-        window.addEventListener("scroll", onScroll, { passive: true });
+        const stopListening = listenScroll(onScroll);
         window.addEventListener("resize", onResize);
         return () => {
             if (raf) cancelAnimationFrame(raf);
             clearTimeout(settleTimer);
-            window.removeEventListener("scroll", onScroll);
+            stopListening();
             window.removeEventListener("resize", onResize);
         };
 
@@ -139,19 +161,19 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             if (index === -1) return;
 
             const segments = Math.max(1, slideList.length - 1);
-            const vh = window.innerHeight;
-            const docTop = stage.getBoundingClientRect().top + window.scrollY;
+            const vh = getViewportHeight();
+            const docTop =
+                stage.getBoundingClientRect().top -
+                getScrollerTop() +
+                getScrollTop();
             const stageHeight = stage.offsetHeight;
             const targetProgress = index / segments;
             const targetY = docTop + targetProgress * (stageHeight - vh);
 
-            window.scrollTo({
-                top: targetY,
-                behavior: instant ? "instant" : "smooth",
-            });
+            scrollToY(targetY, instant ? "instant" : "smooth");
         },
         [slides],
     );
 
-    return { stageRef, slideRefs, scrollToId, enteredId, coverIdx };
+    return { stageRef, slideRefs, scrollToId, enteredId, coverIdx, pauseIdx };
 }

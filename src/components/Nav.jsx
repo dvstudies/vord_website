@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollToY } from "../utils/scroller.js";
 import "./Nav.css";
 
 export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
@@ -29,7 +30,7 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
 
     const goHome = () => {
         setOpen(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToY(0, "smooth");
     };
 
     const blogActive = blogEntries.some(({ id }) => id === activeSection);

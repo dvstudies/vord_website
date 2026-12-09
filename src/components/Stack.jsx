@@ -4,7 +4,7 @@ import { SlideEnteredProvider } from "../hooks/SlideEnteredContext.js";
 import "./Stack.css";
 
 const Stack = forwardRef(function Stack({ slides, onActiveChange }, ref) {
-    const { stageRef, slideRefs, scrollToId, enteredId, coverIdx } =
+    const { stageRef, slideRefs, scrollToId, enteredId, coverIdx, pauseIdx } =
         useStackScroll(slides, { onActiveChange });
 
     useImperativeHandle(ref, () => ({ scrollToId }), [scrollToId]);
@@ -27,7 +27,10 @@ const Stack = forwardRef(function Stack({ slides, onActiveChange }, ref) {
                         style={{ zIndex: i + 1 }}
                     >
                         <SlideEnteredProvider value={enteredId === slide.id}>
-                            {slide.render({ visible: i >= coverIdx })}
+                            {slide.render({
+                                visible: i >= coverIdx,
+                                active: i >= pauseIdx,
+                            })}
                         </SlideEnteredProvider>
                     </div>
                 ))}

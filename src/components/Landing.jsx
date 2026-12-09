@@ -8,12 +8,18 @@ import "./Landing.css";
 
 const news = loadNews();
 
-export default function Landing({ artwork, visible = true, setLoaded }) {
+export default function Landing({
+    artwork,
+    visible = true,
+    active = true,
+    setLoaded,
+}) {
     return (
         <>
             <Grid
                 artwork={artwork}
                 enabled={visible}
+                animate={active}
                 onLoaded={() => setLoaded(true)}
             />
             <Brand />

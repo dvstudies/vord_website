@@ -48,11 +48,13 @@ export default function Grid({
     artwork,
     opacity = 1,
     enabled = true,
+    animate = true,
     onLoaded,
 }) {
     const canvasRef = useRef(null);
     const mountedAtRef = useRef(now());
     const enabledRef = useRef(enabled);
+    const animateRef = useRef(animate);
     const requestStaticDrawRef = useRef(() => {});
     const stateRef = useRef({
         width: 0,
@@ -73,8 +75,9 @@ export default function Grid({
 
     useEffect(() => {
         enabledRef.current = enabled;
+        animateRef.current = animate;
         if (enabled) requestStaticDrawRef.current();
-    }, [enabled]);
+    }, [enabled, animate]);
 
     useEffect(() => {
         let cancelled = false;
@@ -134,6 +137,7 @@ export default function Grid({
                 state.ambient &&
                 !state.reducedMotion &&
                 enabledRef.current &&
+                animateRef.current &&
                 !!state.loadedLayers?.sharp
             );
         }
@@ -209,14 +213,14 @@ export default function Grid({
         function onPointerMove(event) {
             if (state.ambient) return;
             state.pointer = { x: event.clientX, y: event.clientY };
-            if (!enabledRef.current) return;
+            if (!enabledRef.current || !animateRef.current) return;
             requestStaticDraw();
         }
 
         function onPointerLeave() {
             if (state.ambient) return;
             state.pointer = null;
-            if (!enabledRef.current) return;
+            if (!enabledRef.current || !animateRef.current) return;
             requestStaticDraw();
         }
 

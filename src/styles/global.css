@@ -132,6 +132,24 @@ body {
     width: 100%;
 }
 
+/* Touch devices: scroll inside .sections instead of the page, so the browser's
+   address bar stays visible and the viewport height never changes mid-scroll.
+   Keep the query in sync with SCROLLER_QUERY in utils/scroller.js. */
+@media (hover: none) and (pointer: coarse) {
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .sections {
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: none;
+    }
+}
+
 *::-webkit-scrollbar {
     width: calc(var(--in-padding) / 2);
     background-color: var(--ink);

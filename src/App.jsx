@@ -43,10 +43,11 @@ export default function App() {
             id: "landing",
             axis: "vertical",
             theme: "landing",
-            render: ({ visible }) => (
+            render: ({ visible, active }) => (
                 <Landing
                     artwork={artwork}
                     visible={visible}
+                    active={active}
                     setLoaded={setLoaded}
                 />
             ),
