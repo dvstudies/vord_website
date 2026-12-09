@@ -13,7 +13,70 @@ const SNAP_EPSILON = 0.06;
 
 const SNAP_SETTLE_MS = 500;
 
+// Fraction of a slide the user must move toward a neighbor for the snap to
+// complete the move in that direction (otherwise it falls back).
+const SNAP_COMMIT = 0.25;
+
 const ENTER_THRESHOLD = 0.1;
+
+// A wheel event this long after the previous one starts a new gesture.
+const WHEEL_GAP_MS = 120;
+
+// Trackpad tuning (mouse wheels and touch keep native scrolling):
+// fraction of the native distance each trackpad event scrolls...
+const WHEEL_SPEED = 0.6;
+// ...and how fast momentum fades once it starts (lower = shorter momentum).
+const MOMENTUM_FADE_MS = 160;
+
+// Mouse wheels report wheelDelta in multiples of 120 (or use line/page
+// mode); trackpads report fine-grained pixel deltas.
+function isMouseWheel(e) {
+    if (e.deltaMode !== 0) return true;
+    const wd = e.wheelDeltaY;
+    return Boolean(wd) && wd % 120 === 0 && wd !== -3 * e.deltaY;
+}
+
+// Tags inner scroll boxes whose content overflows with `overflowing` (see
+// global.css), and keeps the tag current as boxes or their content resize.
+function watchOverflow(root) {
+    const isBox = (el) => {
+        const oy = getComputedStyle(el).overflowY;
+        return oy === "auto" || oy === "scroll";
+    };
+    const mark = (el) =>
+        el.classList.toggle(
+            "overflowing",
+            el.scrollHeight > el.clientHeight + 1,
+        );
+    const ro = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+            const box = isBox(target) ? target : target.parentElement;
+            if (box && isBox(box)) mark(box);
+        }
+    });
+    root.querySelectorAll("*").forEach((el) => {
+        if (!isBox(el)) return;
+        ro.observe(el);
+        for (const child of el.children) ro.observe(child);
+    });
+    return () => ro.disconnect();
+}
+
+// True if the wheel target sits in an inner box that scrolls. That box keeps
+// its native scrolling, and on desktop it stops at its ends (overscroll-
+// behavior: none in global.css) rather than moving the page.
+function inScrollBox(el) {
+    for (; el && el.nodeType === 1; el = el.parentElement) {
+        if (el.classList.contains("sections") || el === document.body) break;
+        const oy = getComputedStyle(el).overflowY;
+        if (
+            (oy === "auto" || oy === "scroll") &&
+            el.scrollHeight > el.clientHeight + 1
+        )
+            return true;
+    }
+    return false;
+}
 
 // A slide counts as "mostly covered" (pause its animations) past this point.
 // Must be below 1 - SNAP_EPSILON: snap leaves near-aligned positions alone, and
@@ -30,6 +93,8 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
     const [coverIdx, setCoverIdx] = useState(0);
     const lastPauseIdx = useRef(0);
     const [pauseIdx, setPauseIdx] = useState(0);
+    // Set by scrollToId so nav jumps skip the forward cap until scroll rests.
+    const navigating = useRef(false);
 
     useEffect(() => {
         const stage = stageRef.current;
@@ -39,6 +104,11 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         let raf = 0;
         let settleTimer = 0;
         let snapping = false;
+        // Slide the user last rested on. Manual scrolling forward is capped
+        // at anchor + 1; backward is free.
+        let anchor = 0;
+        let lastTop = getScrollTop();
+        let scrollDir = 0;
 
         function getProgress() {
             const vh = getViewportHeight();
@@ -106,18 +176,129 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             }
         }
 
+        function currentStep() {
+            const { scrollable, progress } = getProgress();
+            return scrollable > 0 ? progress * segments : 0;
+        }
+
+        function capForward() {
+            if (navigating.current) return;
+            const { top, scrollable, progress } = getProgress();
+            if (scrollable <= 0 || progress * segments <= anchor + 1) return;
+            const docTop = top + getScrollTop();
+            scrollToY(
+                docTop + ((anchor + 1) / segments) * scrollable,
+                "instant",
+            );
+        }
+
+        // A new gesture (touch, or a fresh wheel/trackpad swipe) re-anchors
+        // on the slide currently in view, so it may advance one more slide.
+        function newGesture() {
+            if (!navigating.current) anchor = Math.round(currentStep());
+        }
+
+        // Trackpads keep firing wheel events after a swipe (momentum). A new
+        // swipe is detected by a pause between events, or by a clear jump
+        // above the lowest delta seen while in momentum / held at the cap.
+        // Once momentum is detected it sticks until a new swipe, so small
+        // wobbles in the hardware's momentum can't restart it at full speed.
+        let lastWheelT = -Infinity;
+        let lastD = 0;
+        let decayRun = 0;
+        let momentumT = null;
+        let floorD = Infinity;
+        function startSwipe() {
+            newGesture();
+            lastD = 0;
+            decayRun = 0;
+            momentumT = null;
+            floorD = Infinity;
+        }
+        function onWheel(e) {
+            if (e.ctrlKey) return;
+            const d = Math.abs(e.deltaY);
+            const mouse = isMouseWheel(e);
+            if (
+                e.timeStamp - lastWheelT > WHEEL_GAP_MS ||
+                (d > floorD * 3 && d - floorD > 20)
+            )
+                startSwipe();
+            lastWheelT = e.timeStamp;
+            decayRun = d > 0 && d <= lastD ? decayRun + 1 : 0;
+            lastD = d;
+            if (!mouse && momentumT === null && decayRun >= 4)
+                momentumT = e.timeStamp;
+            const fade =
+                momentumT === null
+                    ? 1
+                    : Math.exp(-(e.timeStamp - momentumT) / MOMENTUM_FADE_MS);
+            // Keep the idle/snap timer from firing mid-gesture, but not for
+            // momentum that has already faded out (let the snap happen).
+            if (fade > 0.05) scheduleSnap();
+
+            const atCap =
+                !navigating.current &&
+                e.deltaY > 0 &&
+                anchor < segments &&
+                currentStep() >= anchor + 1 - 0.001;
+            if (momentumT !== null || atCap) floorD = Math.min(floorD, d);
+            // Swallow the leftover scroll once the next slide is in.
+            if (atCap) {
+                e.preventDefault();
+                return;
+            }
+
+            // Trackpad: scroll a scaled, momentum-faded distance ourselves.
+            if (mouse || Math.abs(e.deltaX) > d || inScrollBox(e.target))
+                return;
+            e.preventDefault();
+            // Faded-out momentum moves nothing (no creep after the snap).
+            if (fade <= 0.05) return;
+            const dy = e.deltaY * WHEEL_SPEED * fade;
+            if (Math.abs(dy) < 0.5) return;
+            let y = getScrollTop() + dy;
+            // Never step past the cap, even for one frame.
+            if (dy > 0 && !navigating.current && anchor < segments) {
+                const { top, scrollable } = getProgress();
+                const capY =
+                    top +
+                    getScrollTop() +
+                    ((anchor + 1) / segments) * scrollable;
+                y = Math.min(y, capY);
+            }
+            scrollToY(y, "instant");
+        }
+
+        // Scroll has been idle: remember where we are, then snap.
+        function onIdle() {
+            navigating.current = false;
+            anchor = Math.round(currentStep());
+            trySnap();
+        }
+
         function trySnap() {
             if (snapping) return;
             const { top, scrollable, progress } = getProgress();
             if (scrollable <= 0 || progress <= 0 || progress >= 1) return;
 
             const step = progress * segments;
-            const nearest = Math.round(step);
+            // Snap in the direction of travel once past SNAP_COMMIT, so a
+            // short swipe still completes the move to the next slide.
+            const base = Math.floor(step);
+            const frac = step - base;
+            const nearest =
+                scrollDir > 0
+                    ? base + (frac > SNAP_COMMIT ? 1 : 0)
+                    : scrollDir < 0
+                      ? base + (frac > 1 - SNAP_COMMIT ? 1 : 0)
+                      : Math.round(step);
             if (Math.abs(step - nearest) < SNAP_EPSILON) return;
 
             const docTop = top + getScrollTop();
             const targetY = docTop + (nearest / segments) * scrollable;
 
+            anchor = nearest;
             snapping = true;
             scrollToY(targetY, "smooth");
             setTimeout(() => {
@@ -127,10 +308,15 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
 
         function scheduleSnap() {
             clearTimeout(settleTimer);
-            settleTimer = setTimeout(trySnap, SNAP_IDLE_MS);
+            settleTimer = setTimeout(onIdle, SNAP_IDLE_MS);
         }
 
         function onScroll() {
+            const y = getScrollTop();
+            if (!snapping && y !== lastTop) scrollDir = Math.sign(y - lastTop);
+            capForward();
+            // Read after the clamp so its pull-back doesn't flip direction.
+            lastTop = getScrollTop();
             if (!raf) raf = requestAnimationFrame(update);
             scheduleSnap();
         }
@@ -140,13 +326,22 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
         }
 
         update();
+        anchor = Math.round(currentStep());
+        const stopOverflow = watchOverflow(stage);
         const stopListening = listenScroll(onScroll);
         window.addEventListener("resize", onResize);
+        window.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("touchstart", newGesture, { passive: true });
         return () => {
             if (raf) cancelAnimationFrame(raf);
             clearTimeout(settleTimer);
             stopListening();
+            stopOverflow();
             window.removeEventListener("resize", onResize);
+            window.removeEventListener("wheel", onWheel, { passive: false });
+            window.removeEventListener("touchstart", newGesture, {
+                passive: true,
+            });
         };
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -170,6 +365,7 @@ export function useStackScroll(slides, { onActiveChange } = {}) {
             const targetProgress = index / segments;
             const targetY = docTop + targetProgress * (stageHeight - vh);
 
+            navigating.current = true;
             scrollToY(targetY, instant ? "instant" : "smooth");
         },
         [slides],

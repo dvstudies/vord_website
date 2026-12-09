@@ -138,3 +138,7 @@
 .nav-btn:hover:not(.nav-btn--active) {
     opacity: var(--hover-dim);
 }
+
+.main-nav.enter-in {
+    --enter-from: 0 -0.75rem;
+}

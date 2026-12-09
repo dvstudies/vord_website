@@ -38,7 +38,7 @@ export default function Nav({ activeSection, onNavigate, blogEntries = [] }) {
     return (
         <nav
             ref={navRef}
-            className={`main-nav${open ? " main-nav--open" : ""}`}
+            className={`main-nav enter-in${open ? " main-nav--open" : ""}`}
             aria-label="Main navigation"
         >
             <div className="nav-bar b">

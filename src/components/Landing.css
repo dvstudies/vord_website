@@ -2,7 +2,8 @@
     position: fixed;
     z-index: 2;
     /* -1px: put the right border on the grid line, not just inside it */
-    right: calc(var(--edge-xr) - 1px);
+    /* right: calc(var(--edge-xr) - 1px); */
+    right: calc(var(--edge-xr));
     bottom: calc(var(--grid-size) + var(--edge-yb));
     width: fit-content;
     max-width: calc(var(--grid-size) * 6);
@@ -34,4 +35,13 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: pointer;
+}
+
+.news.enter-in {
+    --enter-delay: 120ms;
+    --enter-from: -0.75rem 0;
+}
+
+.credits.enter-in {
+    --enter-delay: 240ms;
 }

@@ -3,10 +3,6 @@
     right: var(--edge-xr);
 }
 
-.participants .dropdown__panel {
-    --fit-max: 7;
-}
-
 .participants__list {
     margin: 1em 0;
     padding: 0;

@@ -70,9 +70,10 @@
     /* type scale: grid-bound sizes (follow the cell size) */
     --fs-display: calc(var(--grid-size) * 1.6);
     --fs-h1: calc(var(--grid-size) * 1.5);
-    --fs-h1-md: calc(var(--grid-size) * 1.1);
     --fs-h1-sm: calc(var(--grid-size) * 0.9);
     --fs-h1-xs: calc(var(--grid-size) * 0.75);
+    /* every page title on phones (slides, about, workshop) */
+    --fs-h1-mobile: var(--grid-size);
     --fs-button: calc(var(--grid-size) * 0.72);
     --fs-display-sm: calc(var(--grid-size) * 0.65);
     --fs-label: calc(var(--grid-size) * 0.5);
@@ -188,6 +189,17 @@ body {
 
     .sections::-webkit-scrollbar {
         display: none;
+    }
+}
+
+/* Desktop: inner text boxes stop at their ends instead of handing the scroll
+   on to the page (which slid the next slide in mid-read). There is enough
+   room around the boxes to scroll the page. useStackScroll sets the class
+   only on boxes whose content overflows: on a box that fits, this would
+   block page scrolling over it. */
+@media not ((hover: none) and (pointer: coarse)) {
+    .overflowing {
+        overscroll-behavior-y: none;
     }
 }
 
@@ -366,6 +378,11 @@ hr {
     width: 100%;
 }
 
+/* dropdown is capped at 8 cells: 1 for the button, 7 for the panel */
+.dropdown__panel.grid-fit {
+    --fit-max: 7;
+}
+
 .dropdown__panel {
     justify-content: var(--drop-justify, space-evenly);
 }
@@ -404,4 +421,26 @@ hr {
     font-size: var(--fs-small);
     line-height: var(--lh-list);
     opacity: 0.8;
+}
+
+/* Entrance for UI that appears once the landing has loaded (nav, news, credits).
+   Direction: set --enter-from (start offset, default: from below).
+   Uses the standalone `translate` property so it never fights a `transform`. */
+@keyframes enter-in {
+    from {
+        opacity: 0;
+        translate: var(--enter-from, 0 0.75rem);
+    }
+}
+
+.enter-in {
+    animation: enter-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enter-in {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
 }

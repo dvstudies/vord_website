@@ -79,6 +79,8 @@
     :root {
         --edge-x: calc(var(--grid-offset-x) + var(--grid-size));
         --edge-xr: calc(var(--grid-right-gap) + var(--grid-size));
+        /* section headings (e.g. About: Team, Contact) match the x.loop buttons */
+        --fs-h2: var(--fs-button);
     }
 
     .title-box,
@@ -116,7 +118,7 @@
     }
 
     .title-box h1 {
-        font-size: var(--fs-h1-md);
+        font-size: var(--fs-h1-mobile);
         white-space: normal;
         overflow-wrap: break-word;
         text-align: center;
@@ -209,7 +211,7 @@
     }
 
     .ws-title h1 {
-        font-size: var(--fs-h1-xs);
+        font-size: var(--fs-h1-mobile);
         white-space: nowrap;
         text-align: center;
     }

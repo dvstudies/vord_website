@@ -13,6 +13,7 @@ export default function Landing({
     artwork,
     visible = true,
     active = true,
+    loaded = false,
     setLoaded,
 }) {
     return (
@@ -24,15 +25,15 @@ export default function Landing({
                 onLoaded={() => setLoaded(true)}
             />
             <Brand />
-            {artwork && <Credits artwork={artwork} />}
-            <News />
+            {loaded && artwork && <Credits artwork={artwork} />}
+            {loaded && <News />}
         </>
     );
 }
 
 function Credits({ artwork }) {
     return (
-        <GridFitBox className="credits cell">
+        <GridFitBox className="credits cell enter-in">
             <p className="t-code">
                 {artwork.meta?.title}
                 <br /> CREDITS: {artwork.meta?.artist}, Wikipedia
@@ -45,8 +46,9 @@ function News() {
     return (
         <Dropdown
             label="News"
-            className="news"
+            className="news enter-in"
             panelClassName="news__list"
+            fit
         >
             {news.map((item, k) => (
                 <div

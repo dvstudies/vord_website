@@ -48,6 +48,7 @@ export default function App() {
                     artwork={artwork}
                     visible={visible}
                     active={active}
+                    loaded={loaded}
                     setLoaded={setLoaded}
                 />
             ),
