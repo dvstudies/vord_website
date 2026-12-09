@@ -1,6 +1,12 @@
 .credits {
-    right: var(--edge-x);
-    bottom: var(--grid-size);
+    position: fixed;
+    z-index: 2;
+    /* -1px: put the right border on the grid line, not just inside it */
+    right: calc(var(--edge-xr) - 1px);
+    bottom: calc(var(--grid-size) + var(--edge-yb));
+    width: fit-content;
+    max-width: calc(var(--grid-size) * 6);
+    padding-block: var(--in-padding);
     text-align: right;
 }
 

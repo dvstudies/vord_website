@@ -20,7 +20,8 @@ import { now, easeOutCubic, clamp01 } from "./mathUtils.js";
 const MIN_LOADING_MS = 2000;
 const TRANSITION_MS = 900;
 
-const AMBIENT_QUERY = "(hover: none) and (pointer: coarse)";
+// Touch-only devices get the noise but no cursor interaction.
+const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const AMBIENT_FADE_IN_MS = 1400;
@@ -40,7 +41,7 @@ function bakeLayers(image, artwork, state) {
     );
     layers.idle = buildIdleCanvas(layers, state);
 
-    layers.sharp = state.ambient ? buildSharpCanvas(layers, state) : null;
+    layers.sharp = buildSharpCanvas(layers, state);
     return layers;
 }
 
@@ -66,7 +67,7 @@ export default function Grid({
         loadingScene: null,
         loadedLayers: null,
         transitionStart: 0,
-        ambient: matches(AMBIENT_QUERY),
+        interactive: !matches(TOUCH_QUERY),
         reducedMotion: matches(REDUCED_MOTION_QUERY),
         ambientStart: 0,
         ambientTime: 0,
@@ -114,7 +115,7 @@ export default function Grid({
                 return;
             }
 
-            if (state.ambient) updateAmbientClock();
+            updateAmbientClock();
             drawLoadedScene(ctx, state);
         }
 
@@ -134,7 +135,6 @@ export default function Grid({
         function shouldKeepAnimating() {
             if (state.phase !== "loaded") return true;
             return (
-                state.ambient &&
                 !state.reducedMotion &&
                 enabledRef.current &&
                 animateRef.current &&
@@ -211,14 +211,14 @@ export default function Grid({
         }
 
         function onPointerMove(event) {
-            if (state.ambient) return;
+            if (!state.interactive) return;
             state.pointer = { x: event.clientX, y: event.clientY };
             if (!enabledRef.current || !animateRef.current) return;
             requestStaticDraw();
         }
 
         function onPointerLeave() {
-            if (state.ambient) return;
+            if (!state.interactive) return;
             state.pointer = null;
             if (!enabledRef.current || !animateRef.current) return;
             requestStaticDraw();
@@ -226,21 +226,17 @@ export default function Grid({
 
         requestStaticDrawRef.current = requestStaticDraw;
 
-        const ambientMql = window.matchMedia?.(AMBIENT_QUERY);
+        const touchMql = window.matchMedia?.(TOUCH_QUERY);
         const motionMql = window.matchMedia?.(REDUCED_MOTION_QUERY);
 
         function onCapabilitiesChange() {
-            const wasAmbient = state.ambient;
-            state.ambient = !!ambientMql?.matches;
+            state.interactive = !touchMql?.matches;
             state.reducedMotion = !!motionMql?.matches;
             state.pointer = null;
-            if (state.ambient && !wasAmbient) state.ambientStart = now();
-
-            if (state.ambient !== wasAmbient) onResize();
             requestStaticDraw();
         }
 
-        ambientMql?.addEventListener?.("change", onCapabilitiesChange);
+        touchMql?.addEventListener?.("change", onCapabilitiesChange);
         motionMql?.addEventListener?.("change", onCapabilitiesChange);
 
         load().catch(() => {
@@ -260,7 +256,7 @@ export default function Grid({
             window.removeEventListener("resize", onResize);
             window.removeEventListener("pointermove", onPointerMove);
             document.removeEventListener("pointerleave", onPointerLeave);
-            ambientMql?.removeEventListener?.("change", onCapabilitiesChange);
+            touchMql?.removeEventListener?.("change", onCapabilitiesChange);
             motionMql?.removeEventListener?.("change", onCapabilitiesChange);
             if (state.frame) {
                 cancelAnimationFrame(state.frame);

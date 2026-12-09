@@ -48,11 +48,18 @@
 
     --grid-size: 0px;
     --grid-offset-x: 0px;
+    --grid-right-gap: 0px;
+    --grid-bottom-gap: 0px;
+    --grid-cols: 1;
     --font-scale: 1;
 
     --in-padding: calc(var(--grid-size) * 0.25);
     --edge-x: calc(var(--grid-offset-x) + var(--grid-size) * 2);
-    --fluid-w: calc(100vw - (var(--grid-offset-x) + var(--grid-size)) * 2);
+    /* right-edge twin of --edge-x: the right gutter can differ from the left one by 1px */
+    --edge-xr: calc(var(--grid-right-gap) + var(--grid-size) * 2);
+    /* add to any `bottom:` offset so bottom-anchored boxes sit on a grid line */
+    --edge-yb: var(--grid-bottom-gap);
+    --fluid-w: calc(var(--grid-size) * (var(--grid-cols) - 2));
     --column-w: calc(var(--grid-size) * 9);
     --panel-w: calc(var(--grid-size) * 6);
 
@@ -147,6 +154,13 @@ body {
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: none;
+        /* the styled scrollbar takes layout width here (not an overlay), which
+           narrows every slide and shifts the boxes off the grid */
+        scrollbar-width: none;
+    }
+
+    .sections::-webkit-scrollbar {
+        display: none;
     }
 }
 
@@ -279,9 +293,18 @@ hr {
     margin-left: var(--edge-x);
 }
 
+.grid-fit {
+    height: calc(var(--grid-size) * min(var(--fit-rows, 1), var(--fit-max, 999)));
+}
+
+.grid-fit__inner {
+    flex: none;
+    display: flow-root;
+}
+
 .content-body {
+    --fit-max: 9;
     width: 100%;
-    max-height: calc(var(--grid-size) * 9);
     padding: 0 var(--in-padding);
     overflow-y: auto;
     background-color: var(--bg);
@@ -308,9 +331,19 @@ hr {
     justify-content: var(--drop-justify, space-evenly);
 }
 
+/* drop-ups: keep the row and the panel glued to the button while it grows */
+.dropdown .sliding-y {
+    align-content: var(--drop-slot-align, start);
+}
+
+.dropdown .sliding-y > * {
+    align-self: var(--drop-slot-align, start);
+}
+
 .dropdown--up {
     --drop-direction: column-reverse;
     --drop-justify: flex-end;
+    --drop-slot-align: unsafe end;
     --slide-y-from: 14px;
 }
 

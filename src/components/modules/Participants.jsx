@@ -4,7 +4,7 @@ export default function Participants({ people }) {
     if (!people?.length) return null;
 
     return (
-        <Dropdown label="Participants" className="participants" theme="b">
+        <Dropdown label="Participants" className="participants" theme="b" fit>
             <ul className="participants__list">
                 {people.map((person, i) => (
                     <li key={i}>

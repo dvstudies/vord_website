@@ -21,8 +21,13 @@ export function computeGridMetrics(
     const cellSize = Math.max(1, Math.round(height / rows));
     const cols = Math.max(1, Math.floor(width / cellSize));
     const offsetX = Math.round((width - cols * cellSize) / 2);
+    // Leftover space past the last grid line. Rounding the cell size means
+    // rows * cellSize rarely equals the viewport height, so anything anchored
+    // to the right/bottom edge must add these to land on a grid line.
+    const rightGap = width - offsetX - cols * cellSize;
+    const bottomGap = height - rows * cellSize;
 
-    return { cellSize, rows, cols, offsetX };
+    return { cellSize, rows, cols, offsetX, rightGap, bottomGap };
 }
 
 export function publishGridCssVars(metrics) {
@@ -30,6 +35,9 @@ export function publishGridCssVars(metrics) {
     root.style.setProperty("--grid-size", `${metrics.cellSize}px`);
     root.style.setProperty("--grid-offset-x", `${metrics.offsetX}px`);
     root.style.setProperty("--grid-rows", `${metrics.rows}`);
+    root.style.setProperty("--grid-cols", `${metrics.cols}`);
+    root.style.setProperty("--grid-right-gap", `${metrics.rightGap}px`);
+    root.style.setProperty("--grid-bottom-gap", `${metrics.bottomGap}px`);
     root.style.setProperty(
         "--font-scale",
         `${metrics.cellSize / REFERENCE_CELL_SIZE}`,

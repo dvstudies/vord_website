@@ -79,35 +79,46 @@ export function buildSharpCanvas(layers, state) {
     return sharp;
 }
 
-function drawAmbientCells(ctx, state) {
-    const { cells, loadedLayers } = state;
+function noiseAt(cell, z, amp) {
+    if (amp <= 0) return 0;
+    const n = valueNoise3(cell.col * NOISE_SCALE, cell.row * NOISE_SCALE, z);
+    return smoothstep(NOISE_ON_LOW, NOISE_ON_HIGH, n) * amp;
+}
+
+function drawSharpCell(ctx, sharp, cell, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(
+        sharp,
+        cell.x,
+        cell.y,
+        cell.w,
+        cell.h,
+        cell.x,
+        cell.y,
+        cell.w,
+        cell.h,
+    );
+}
+
+// Noise reveals cells everywhere; the cursor (when present) reveals cells
+// around it. Per cell, whichever reveal is stronger wins.
+function drawRevealedCells(ctx, state) {
+    const { cells, loadedLayers, pointer } = state;
     const sharp = loadedLayers.sharp;
-    const amp = state.ambientAmp ?? 1;
+    const amp = sharp ? (state.ambientAmp ?? 1) : 0;
     const z = (state.ambientTime ?? 0) * NOISE_SPEED;
 
-    if (!sharp || amp <= 0) return;
-
     for (const cell of cells) {
-        const n = valueNoise3(
-            cell.col * NOISE_SCALE,
-            cell.row * NOISE_SCALE,
-            z,
-        );
-        const on = smoothstep(NOISE_ON_LOW, NOISE_ON_HIGH, n) * amp;
-        if (on <= 0.004) continue;
+        const on = noiseAt(cell, z, amp);
+        const reach = pointer
+            ? easeOutCubic(getProximity(pointer, cell, INTERACTION_RADIUS))
+            : 0;
 
-        ctx.globalAlpha = on;
-        ctx.drawImage(
-            sharp,
-            cell.x,
-            cell.y,
-            cell.w,
-            cell.h,
-            cell.x,
-            cell.y,
-            cell.w,
-            cell.h,
-        );
+        if (reach > 0 && reach >= on) {
+            drawCell(ctx, cell, loadedLayers, pointer, 1);
+        } else if (on > 0.004) {
+            drawSharpCell(ctx, sharp, cell, on);
+        }
     }
 
     ctx.globalAlpha = 1;
@@ -122,17 +133,7 @@ export function drawLoadedScene(ctx, state, fade = 1) {
     if (loadedLayers && fade >= 1 && loadedLayers.idle) {
         ctx.globalAlpha = 1;
         ctx.drawImage(loadedLayers.idle, 0, 0);
-
-        if (state.ambient) {
-            drawAmbientCells(ctx, state);
-        } else if (pointer) {
-            for (const cell of cells) {
-                if (getProximity(pointer, cell, INTERACTION_RADIUS) <= 0) {
-                    continue;
-                }
-                drawCell(ctx, cell, loadedLayers, pointer, fade);
-            }
-        }
+        drawRevealedCells(ctx, state);
     } else {
         ctx.globalAlpha = fade;
         ctx.fillStyle = BACKGROUND;

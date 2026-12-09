@@ -1,6 +1,7 @@
 import Grid from "./Grid/Grid.jsx";
 import Brand from "./Brand.jsx";
 import Dropdown from "./ui/Dropdown.jsx";
+import GridFitBox from "./ui/GridFitBox.jsx";
 import { inline } from "../utils/parseMarkdown.js";
 import { loadNews } from "../utils/content.js";
 
@@ -31,16 +32,12 @@ export default function Landing({
 
 function Credits({ artwork }) {
     return (
-        <Dropdown
-            label="Credits"
-            className="credits"
-            up
-        >
+        <GridFitBox className="credits cell">
             <p className="t-code">
                 {artwork.meta?.title}
                 <br /> CREDITS: {artwork.meta?.artist}, Wikipedia
             </p>
-        </Dropdown>
+        </GridFitBox>
     );
 }
 

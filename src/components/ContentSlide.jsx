@@ -2,6 +2,7 @@ import { useSlideEntered } from "../hooks/SlideEnteredContext.js";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import SlidingY from "./ui/SlidingY.jsx";
 import TitleBox from "./ui/TitleBox.jsx";
+import GridFitBox from "./ui/GridFitBox.jsx";
 
 export default function ContentSlide({ title, subtitle, columns = [], children }) {
     const entered = useSlideEntered();
@@ -28,9 +29,13 @@ export default function ContentSlide({ title, subtitle, columns = [], children }
                 {columns.map((html, i) => (
                     <div
                         key={i}
-                        className="content-body"
-                        dangerouslySetInnerHTML={{ __html: html }}
-                    />
+                        className="sliding-y__slot"
+                    >
+                        <GridFitBox
+                            className="content-body"
+                            html={html}
+                        />
+                    </div>
                 ))}
             </SlidingY>
             {typeof children === "function" ? children(isOpen) : children}

@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import { inline } from "../utils/parseMarkdown.js";
 import { loadWorkshop } from "../utils/content.js";
 import { useSlideEntered } from "../hooks/SlideEnteredContext.js";
 import { useLatchedTrue } from "../hooks/useLatchedTrue.js";
 import LoopXButton from "./ui/LoopXButton.jsx";
 import TitleBox from "./ui/TitleBox.jsx";
+import { useTileRows } from "../hooks/useTileRows.js";
 
 import "./Workshop.css";
 
@@ -57,16 +59,24 @@ export default function Workshop() {
     const { meta, date, times, question, description, programme } = workshop;
     const entered = useSlideEntered();
     const isOpen = useLatchedTrue(entered);
+    const boardRef = useRef(null);
+    useTileRows(boardRef);
 
     let i = 0;
-    const tile = (slot, className) => ({
+    // `fit`: in the stacked phone layout the tile's height snaps to whole
+    // grid cells around its text (see useTileRows)
+    const tile = (slot, className, fit = false) => ({
         className: `ws-tile reveal ${className}`,
         style: { ...(slot ? place(slot) : {}), "--i": i++ },
+        ...(fit ? { "data-fit": "" } : {}),
     });
 
     return (
         <div className={`ws fill${isOpen ? " is-revealed" : ""}`}>
-            <div className="ws-board">
+            <div
+                ref={boardRef}
+                className="ws-board"
+            >
                 <TitleBox
                     title={meta.title}
                     isOpen={isOpen}
@@ -113,7 +123,7 @@ export default function Workshop() {
                 )}
 
                 {question && (
-                    <div {...tile(SLOT.question, "ws-question")}>
+                    <div {...tile(SLOT.question, "ws-question", true)}>
                         <Html text={question} />
                     </div>
                 )}
@@ -121,14 +131,14 @@ export default function Workshop() {
                 {description.map((p, k) => (
                     <div
                         key={`d${k}`}
-                        {...tile(SLOT.desc[k], "ws-desc")}
+                        {...tile(SLOT.desc[k], "ws-desc", true)}
                     >
                         <Html text={p} />
                     </div>
                 ))}
 
                 {programme.length > 0 && (
-                    <div {...tile(SLOT.progLabel, "ws-prog-label")}>
+                    <div {...tile(SLOT.progLabel, "ws-prog-label", true)}>
                         <h2>Programme</h2>
                     </div>
                 )}
@@ -139,6 +149,7 @@ export default function Workshop() {
                         {...tile(
                             SLOT.prog[k],
                             `ws-prog agenda${item.details.length === 0 ? " ws-prog--short" : ""}`,
+                            true,
                         )}
                     >
                         <span className="agenda__time t-mono">{item.time}</span>

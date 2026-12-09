@@ -1,6 +1,10 @@
 .participants {
     top: calc(var(--grid-size) * 3);
-    right: var(--edge-x);
+    right: var(--edge-xr);
+}
+
+.participants .dropdown__panel {
+    --fit-max: 7;
 }
 
 .participants__list {
@@ -17,7 +21,7 @@
 .figure {
     position: fixed;
     top: calc(var(--grid-size) * 5);
-    right: calc(var(--grid-offset-x) + var(--grid-size) * 3);
+    right: calc(var(--grid-right-gap) + var(--grid-size) * 3);
     width: calc(var(--grid-size) * 8);
     height: calc(var(--grid-size) * 6);
     margin: 0;
@@ -42,7 +46,7 @@
 
     position: fixed;
     top: calc(var(--grid-size) * 5);
-    right: var(--edge-x);
+    right: var(--edge-xr);
     width: calc(var(--grid-size) * (var(--card-w) + var(--span)));
     height: calc(var(--grid-size) * (var(--card-h) + var(--span)));
     pointer-events: none;

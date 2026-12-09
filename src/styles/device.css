@@ -9,7 +9,7 @@
 
 @media (max-aspect-ratio: 23/15) {
     .figure {
-        right: var(--edge-x);
+        right: var(--edge-xr);
         width: calc(var(--grid-size) * 6);
         height: calc(var(--grid-size) * 5);
     }
@@ -19,7 +19,7 @@
         flex-direction: column;
         width: var(--fluid-w);
         max-width: calc(var(--grid-size) * 12);
-        height: calc(100dvh - var(--grid-size) * 2);
+        height: calc(var(--grid-size) * (var(--grid-rows) - 2));
         margin-left: calc(var(--grid-offset-x) + var(--grid-size));
         overflow-y: auto;
         scrollbar-width: none;
@@ -78,6 +78,7 @@
 @media (max-width: 640px) {
     :root {
         --edge-x: calc(var(--grid-offset-x) + var(--grid-size));
+        --edge-xr: calc(var(--grid-right-gap) + var(--grid-size));
     }
 
     .title-box,
@@ -88,14 +89,30 @@
         margin-right: auto;
     }
 
+    /* Explicit left edge (not margin: auto, which centres inside the scroller
+       and drifts by half its scrollbar). +1px lands the right border on the
+       grid line instead of 1px inside it. */
+    .content-slide > .title-box,
+    .content-slide > .subtitle-box,
+    .content-slide > .content-columns {
+        width: calc(var(--fluid-w) + 1px);
+        margin-left: var(--edge-x);
+        margin-right: 0;
+    }
+
     .title-box,
     .subtitle-box {
         justify-content: center;
-        height: auto;
     }
 
     .title-box {
+        height: auto;
         min-height: calc(var(--grid-size) * 2);
+    }
+
+    /* wrapped titles grow by whole cells so everything below stays on the grid */
+    .content-slide > .title-box {
+        height: calc(var(--grid-size) * var(--title-rows, 2));
     }
 
     .title-box h1 {
@@ -106,7 +123,6 @@
     }
 
     .subtitle-box {
-        min-height: var(--grid-size);
         text-align: center;
     }
 
@@ -134,22 +150,30 @@
         overflow-y: auto;
     }
 
-    .news,
-    .credits {
+    .news {
         width: var(--fluid-w);
         max-width: var(--panel-w);
+    }
+
+    .credits {
+        max-width: min(var(--panel-w), calc(var(--grid-size) * 6));
     }
 
     .participants {
         --drop-direction: column-reverse;
         --drop-justify: flex-end;
+        --drop-slot-align: unsafe end;
         --slide-y-from: 14px;
         top: auto;
-        right: var(--edge-x);
-        bottom: calc(var(--grid-size) * 2);
+        right: calc(var(--edge-xr) - 1px);
+        bottom: calc(var(--grid-size) * 2 + var(--edge-yb));
         left: var(--edge-x);
         width: auto;
-        max-height: calc(100vh - var(--grid-size) * 6);
+        max-height: calc(var(--grid-size) * (var(--grid-rows) - 6));
+    }
+
+    .participants .dropdown__panel {
+        --fit-max: calc(var(--grid-rows, 24) - 7);
     }
 
     .figure {
@@ -232,5 +256,42 @@
     .ws-note {
         justify-content: center;
         text-align: center;
+    }
+
+    /* Every tile is a whole number of cells so the stack stays on the grid. */
+    .ws-title.ws-title {
+        height: calc(var(--grid-size) * 2);
+    }
+
+    .ws-date,
+    .ws-time {
+        height: calc(var(--grid-size) * 2);
+    }
+
+    .ws-time > span {
+        height: var(--grid-size);
+    }
+
+    .ws-place,
+    .ws-note,
+    .ws-register {
+        height: var(--grid-size);
+        min-height: 0;
+    }
+
+    .ws-place {
+        gap: 0;
+        padding-block: 0;
+    }
+
+    /* content tiles: height snapped by useTileRows */
+    .ws-tile[data-fit] {
+        height: calc(var(--grid-size) * var(--fit-rows, 1));
+        min-height: var(--grid-size);
+    }
+
+    .ws-measuring .ws-tile[data-fit] {
+        height: auto;
+        min-height: 0;
     }
 }

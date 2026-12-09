@@ -1,6 +1,6 @@
 .colophon {
     position: fixed;
-    bottom: 0;
+    bottom: var(--edge-yb);
     left: 0;
     width: 100%;
     flex-direction: row;
@@ -14,7 +14,7 @@
     position: absolute;
     right: 0;
     width: var(--grid-size);
-    margin-right: var(--grid-offset-x);
+    margin-right: var(--grid-right-gap);
     justify-content: center;
     align-items: center;
     border-right: none;

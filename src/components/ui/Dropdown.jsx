@@ -1,6 +1,11 @@
 import { useState } from "react";
 import LoopXButton from "./LoopXButton.jsx";
 import SlidingY from "./SlidingY.jsx";
+import GridFitBox from "./GridFitBox.jsx";
+
+function Panel({ fit, ...props }) {
+    return fit ? <GridFitBox {...props} /> : <div {...props} />;
+}
 
 export default function Dropdown({
     label,
@@ -8,9 +13,20 @@ export default function Dropdown({
     className = "",
     theme = "",
     panelClassName = "",
+    fit = false,
     children,
 }) {
     const [open, setOpen] = useState(false);
+    const panel = (
+        <Panel
+            fit={fit}
+            className={`cell scrollable dropdown__panel ${theme} ${panelClassName}`
+                .replace(/\s+/g, " ")
+                .trim()}
+        >
+            {children}
+        </Panel>
+    );
 
     return (
         <div className={`dropdown${up ? " dropdown--up" : ""} ${className}`.trim()}>
@@ -21,13 +37,8 @@ export default function Dropdown({
                 aria-expanded={open}
             />
             <SlidingY open={open}>
-                <div
-                    className={`cell scrollable dropdown__panel ${theme} ${panelClassName}`
-                        .replace(/\s+/g, " ")
-                        .trim()}
-                >
-                    {children}
-                </div>
+                {/* fixed-height (fit) panels need a slot so the row can collapse */}
+                {fit ? <div className="sliding-y__slot">{panel}</div> : panel}
             </SlidingY>
         </div>
     );
