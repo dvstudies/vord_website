@@ -34,15 +34,15 @@
 }
 
 .brand h1 {
-    font-size: clamp(118px, 24vw, 300px);
-    line-height: 0.76;
+    font-size: var(--fs-wordmark);
+    line-height: var(--lh-wordmark);
     letter-spacing: -0.075em;
 }
 
 .brand p {
     width: max-content;
     margin: 0.5rem 0 0 auto;
-    font-size: clamp(12px, 1.55vw, 22px);
-    line-height: 1;
+    font-size: var(--fs-wordmark-tag);
+    line-height: var(--lh-solid);
     letter-spacing: -0.04em;
 }

@@ -67,13 +67,40 @@
     --font-secondary: "Switzer", Arial, Helvetica, sans-serif;
     --font-code: "Courier New", Courier, monospace;
 
+    /* type scale: grid-bound sizes (follow the cell size) */
+    --fs-display: calc(var(--grid-size) * 1.6);
     --fs-h1: calc(var(--grid-size) * 1.5);
+    --fs-h1-md: calc(var(--grid-size) * 1.1);
+    --fs-h1-sm: calc(var(--grid-size) * 0.9);
+    --fs-h1-xs: calc(var(--grid-size) * 0.75);
+    --fs-button: calc(var(--grid-size) * 0.72);
+    --fs-display-sm: calc(var(--grid-size) * 0.65);
+    --fs-label: calc(var(--grid-size) * 0.5);
+    --fs-lead: calc(var(--grid-size) * 0.44);
+
+    /* type scale: viewport-bound sizes */
+    --fs-wordmark: clamp(118px, 24vw, 300px);
     --fs-h2: clamp(28px, 3.5vw, 44px);
-    --fs-h3: calc(13px * var(--font-scale));
+    --fs-wordmark-tag: clamp(12px, 1.55vw, 22px);
+
+    /* type scale: text sizes (follow --font-scale) */
+    --fs-body-lg: calc(16px * var(--font-scale));
     --fs-body: calc(15px * var(--font-scale));
-    --fs-small: calc(13px * var(--font-scale));
     --fs-mono: calc(14px * var(--font-scale));
+    --fs-h3: calc(13px * var(--font-scale));
+    --fs-small: calc(13px * var(--font-scale));
     --fs-mono-small: calc(12px * var(--font-scale));
+
+    /* line heights */
+    --lh-wordmark: 0.76;
+    --lh-display: 0.9;
+    --lh-solid: 1;
+    --lh-lead: 1.12;
+    --lh-snug: 1.2;
+    --lh-heading: 1.25;
+    --lh-compact: 1.3;
+    --lh-list: 1.4;
+    --lh-prose: 1.55;
     --lh-body: 1.68;
 
     --hover-dim: 0.55;
@@ -185,7 +212,7 @@ h3 {
 h1 {
     font-family: var(--font-primary);
     font-size: var(--fs-h1);
-    line-height: 1.25;
+    line-height: var(--lh-heading);
     letter-spacing: -0.02em;
 }
 
@@ -215,13 +242,13 @@ hr {
 
 .t-code {
     font-family: var(--font-code);
-    line-height: 1.3;
+    line-height: var(--lh-compact);
 }
 
 .t-mono {
     font-family: var(--font-code);
     font-size: var(--fs-mono);
-    line-height: 1.25;
+    line-height: var(--lh-heading);
     letter-spacing: 0.02em;
     text-transform: uppercase;
 }
@@ -259,6 +286,18 @@ hr {
 
 .cell.h1u {
     max-height: var(--grid-size);
+}
+
+/* loop buttons (Register, dropdown toggles): one look everywhere */
+.loop-x-unit {
+    font-family: var(--font-primary);
+    font-size: var(--fs-button);
+    line-height: var(--lh-heading);
+}
+
+.loop-x.cell {
+    justify-content: center;
+    padding-inline: 0;
 }
 
 .title-box,
@@ -363,6 +402,6 @@ hr {
 .agenda__text {
     margin: 0;
     font-size: var(--fs-small);
-    line-height: 1.4;
+    line-height: var(--lh-list);
     opacity: 0.8;
 }
