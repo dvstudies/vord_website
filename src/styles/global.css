@@ -248,6 +248,14 @@ p {
     line-height: var(--lh-body);
 }
 
+.link a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+}
+
 hr {
     border: 1px solid var(--edge);
 }
@@ -345,7 +353,9 @@ hr {
 }
 
 .grid-fit {
-    height: calc(var(--grid-size) * min(var(--fit-rows, 1), var(--fit-max, 999)));
+    height: calc(
+        var(--grid-size) * min(var(--fit-rows, 1), var(--fit-max, 999))
+    );
 }
 
 .grid-fit__inner {
@@ -361,6 +371,39 @@ hr {
     background-color: var(--bg);
     color: var(--fg);
     border: 1px solid var(--edge);
+}
+
+/* Titled block: a 1-cell heading box with a body box joined under it.
+   Shared by the About side column, Participants (desktop) and similar.
+   .titled-stack   column of .titled blocks, edge to edge
+   .titled         one block (heading + body)
+   .titled__head   the 1-cell heading (use with .cell)
+   .titled__body   the content box under it (GridFitBox / .content-body) */
+.titled-stack,
+.titled {
+    display: flex;
+    flex-direction: column;
+}
+
+.titled__head {
+    height: var(--grid-size);
+    max-height: var(--grid-size);
+    justify-content: center;
+}
+
+/* joined boxes share one border line */
+.titled__head + .titled__body,
+.titled + .titled > .titled__head {
+    border-top: 0;
+}
+
+/* list-like bodies (e.g. Team): consecutive lines, no paragraph spacing */
+.titled__body p + p {
+    margin-top: 0;
+}
+
+.titled__body p:not(:last-child) {
+    margin-bottom: 0;
 }
 
 .dropdown {

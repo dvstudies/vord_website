@@ -29,14 +29,6 @@
     border-top: 1px solid var(--edge);
 }
 
-.news__item a {
-    color: inherit;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-    cursor: pointer;
-}
-
 .news.enter-in {
     --enter-delay: 120ms;
     --enter-from: -0.75rem 0;

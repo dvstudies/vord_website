@@ -75,8 +75,22 @@ export function loadAbout() {
     const { body: side } = parseFrontmatter(about2Md);
     return {
         title: meta.title || "About",
-        columns: [parseMarkdown(body), parseMarkdown(side)],
+        columns: [parseMarkdown(body), parseSectionCells(side)],
     };
+}
+
+// "## Heading" blocks → [{ heading, html }], in order; `---` separators dropped.
+function parseSectionCells(md = "") {
+    return md
+        .replace(/\r\n?/g, "\n")
+        .split(/^## /m)
+        .slice(1)
+        .map((chunk) => {
+            const nl = chunk.indexOf("\n");
+            const heading = (nl < 0 ? chunk : chunk.slice(0, nl)).trim();
+            const text = nl < 0 ? "" : chunk.slice(nl + 1).replace(/^\s*-{3,}\s*$/gm, "").trim();
+            return { heading, html: parseMarkdown(text) };
+        });
 }
 
 const NEWS_ITEM = /^\*\*(.+?)\*\*\s*([\s\S]*)$/;

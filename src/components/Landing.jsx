@@ -57,7 +57,7 @@ function News() {
                 >
                     <span className="agenda__time t-mono">{item.date}</span>
                     <p
-                        className="agenda__text"
+                        className="agenda__text link"
                         dangerouslySetInnerHTML={{ __html: inline(item.text) }}
                     />
                 </div>
