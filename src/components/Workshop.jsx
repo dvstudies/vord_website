@@ -66,7 +66,7 @@ export default function Workshop() {
     // `fit`: in the stacked phone layout the tile's height snaps to whole
     // grid cells around its text (see useTileRows)
     const tile = (slot, className, fit = false) => ({
-        className: `ws-tile reveal ${className}`,
+        className: `ws-tile no-scrollbar reveal ${className}`,
         style: { ...(slot ? place(slot) : {}), "--i": i++ },
         ...(fit ? { "data-fit": "" } : {}),
     });
@@ -75,7 +75,7 @@ export default function Workshop() {
         <div className={`ws fill${isOpen ? " is-revealed" : ""}`}>
             <div
                 ref={boardRef}
-                className="ws-board"
+                className="ws-board no-scrollbar"
             >
                 <TitleBox
                     title={meta.title}

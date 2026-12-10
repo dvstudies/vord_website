@@ -1,4 +1,6 @@
 .credits {
+    /* at most 2 cells tall; longer credits scroll */
+    --fit-max: 2;
     position: fixed;
     z-index: 2;
     /* -1px: put the right border on the grid line, not just inside it */

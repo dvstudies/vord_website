@@ -22,11 +22,6 @@
         height: calc(var(--grid-size) * (var(--grid-rows) - 2));
         margin-left: calc(var(--grid-offset-x) + var(--grid-size));
         overflow-y: auto;
-        scrollbar-width: none;
-    }
-
-    .ws-board::-webkit-scrollbar {
-        display: none;
     }
 
     .ws-tile {

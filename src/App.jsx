@@ -128,7 +128,7 @@ export default function App() {
 
             <BrandAttribution />
 
-            <div className="sections">
+            <div className="sections no-scrollbar">
                 <Stack
                     ref={stackRef}
                     slides={slides}

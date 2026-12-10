@@ -27,11 +27,6 @@
     outline: 1px solid var(--edge);
     outline-offset: -0.5px;
     overflow: hidden auto;
-    scrollbar-width: none;
-}
-
-.ws-tile::-webkit-scrollbar {
-    display: none;
 }
 
 .ws-tile p {

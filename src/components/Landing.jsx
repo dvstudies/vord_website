@@ -33,7 +33,7 @@ export default function Landing({
 
 function Credits({ artwork }) {
     return (
-        <GridFitBox className="credits cell enter-in">
+        <GridFitBox className="credits cell scrollable enter-in">
             <p className="t-code">
                 {artwork.meta?.title}
                 <br /> CREDITS: {artwork.meta?.artist}, Wikipedia
